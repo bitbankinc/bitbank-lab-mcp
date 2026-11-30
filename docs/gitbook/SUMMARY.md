@@ -7,7 +7,7 @@
 * [クイックスタート](getting-started/quickstart.md)
 * [セットアップ詳細](getting-started/setup.md)
   * [Claude Desktop](getting-started/claude-desktop.md)
-  * [Plugin 導入（Claude Code / Cursor / Codex / Gemini CLI）](getting-started/plugin-clients.md)
+  * [Plugin 導入（Claude Desktop / Claude Code / Cursor / Codex / Gemini CLI）](getting-started/plugin-clients.md)
   * [その他の MCP クライアント](getting-started/other-clients.md)
 * [トラブルシューティング](getting-started/troubleshooting.md)
 * [MCP サーバーでできること](guides/tools.md)

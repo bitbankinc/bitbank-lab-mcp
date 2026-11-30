@@ -13,12 +13,14 @@
 
 ## 中級
 
-- サポレジ: 「試され/崩壊」表現ルール・板 ±5% 制約を高密度で維持
+- サポレジ: 「試され/崩壊」表現ルールを維持。板の範囲はペアで変わるので、`get_orderbook`（raw）の最遠の価格から確かめる
 - 主要指標: `analyze_indicators` 1 本。出力例・MACD パターン表は持たない
 
 ## 実装
 
-- `src/prompts/` に分割（`beginner.ts`, `intermediate.ts`, `reports.ts`, `shared.ts`）
+- 本文の正は同梱 Skill（`plugins/bitbank-lab-mcp/skills/*/SKILL.md`）の `<!-- prompt:start -->`〜`<!-- prompt:end -->`。Skill は会話の流れでも読み込まれ、どの JPY 建てペアでも動く
+- `npx tsx scripts/gen_skill_prompts.ts` で `src/prompts/skill-sections.generated.ts` に埋め込む（`plugins/` は npm に入らないため）。ずれは `tests/skills-contract.test.ts` が検出
+- `src/prompts/*.ts` は名前・説明・メタデータと依頼文だけを持ち、`skillPromptText()` で `<pair>` / `<PAIR>` / `<ASSET>` を BTC（ETH 版は ETH）に置き換える
 - `src/prompts.ts` は re-export のみ
 
 ## 変更時

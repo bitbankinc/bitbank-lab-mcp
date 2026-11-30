@@ -10,7 +10,7 @@ description: AIクライアント別の詳細なセットアップ手順への�
 
 | クライアント | 推奨される導入方法 | 詳細ページ |
 | --- | --- | --- |
-| Claude Desktop | `claude_desktop_config.json` に手動追記 | [Claude Desktop](claude-desktop.md) |
+| Claude Desktop | `claude_desktop_config.json` に手動追記（Skill も使うなら plugin を追加） | [Claude Desktop](claude-desktop.md) / [Plugin 導入](plugin-clients.md) |
 | Claude Code | `/plugin install`（GUI でキー入力） | [Plugin 導入](plugin-clients.md) |
 | Gemini CLI | extension install（対話でキー入力） | [Plugin 導入](plugin-clients.md) |
 | Cursor | Plugin install＋環境変数、または `.cursor/mcp.json` | [Plugin 導入](plugin-clients.md) / [その他のクライアント](other-clients.md) |
