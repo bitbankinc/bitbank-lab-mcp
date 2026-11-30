@@ -17,7 +17,7 @@
 | [development.md](development.md) | ソースから起動・よくある変更の手順 |
 | [adr/](adr/) | 設計判断の記録（Result パターン、Zod 単一ソース、確認トークン等） |
 | [internal/](internal/) | 実測ベースの内部仕様（candle の TZ、約定アーカイブ、view 語彙） |
-| [prompts-design.md](prompts-design.md) | MCP Prompts の設計方針 |
+| [prompts-design.md](prompts-design.md) | MCP Prompts と同梱 Skill の設計方針 |
 | [ops.md](ops.md) | ログ・統計・リリース（CD） |
 | [rollback-guide.md](rollback-guide.md) | リリースのロールバック手順 |
 | [gitbook/](gitbook/) | 公開ドキュメントサイトの原稿（.gitbook.yaml から参照） |

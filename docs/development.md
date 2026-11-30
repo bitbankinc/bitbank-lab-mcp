@@ -25,7 +25,7 @@ npm ci
 | `lib/` | 共通ユーティリティ（ツールをまたぐ処理はここに置く） |
 | `tests/` | vitest（`tests/e2e/` は別コマンド） |
 | `docs/` | ドキュメント（[索引](README.md)） |
-| `plugins/` / `skills/` | Claude Code / claude.ai 向け plugin の配布物 |
+| `plugins/` | Claude Code / claude.ai 向け plugin の配布物（Skill は `plugins/bitbank-lab-mcp/skills/`、`.claude/skills/` は symlink） |
 | `lab/` | 研究用の起動口（npm には同梱されない。ADR-0008） |
 | `ui/` | 注文/取消の確認カード（vite ビルド。`dist/` はコミット対象） |
 | `assets/`, `cache/`, `logs/`, `output/`, `reports/`, `coverage/` | 実行時に生成（git 対象外。`assets/lightweight-charts.standalone.js` のみ同梱） |
@@ -37,6 +37,7 @@ npm ci
 - **スキーマ変更**: `src/schema/` の Zod 定義が単一ソース。変更後に `npm run gen:types`
 - **テストの書き方**（エッジケース優先順位・fetch モック規約）: [.claude/rules/testing.md](../.claude/rules/testing.md)
 - **手数料を扱うコード**: [.claude/rules/fees.md](../.claude/rules/fees.md)
+- **プロンプト / Skill の変更**: `plugins/bitbank-lab-mcp/skills/*/SKILL.md` を直し、`npx tsx scripts/gen_skill_prompts.ts` で `src/prompts/skill-sections.generated.ts` を作り直す（[prompts-design.md](prompts-design.md)）
 
 `.claude/rules/` はコーディングエージェント向けの規約置き場ですが、人間が読んでも同じ内容が正本です。
 

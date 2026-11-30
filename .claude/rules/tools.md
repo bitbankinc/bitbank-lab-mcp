@@ -143,7 +143,7 @@ const summary = prependWarnings(baseSummary, upstream, { separator: '\n' });
 - `tests/view-structured-content-invariance.test.ts` — 規約 2（`structuredContent` の非削除）
 - `tests/view-content-superset.test.ts` — 規約 3（上位集合）。**文字列長の比較は使わない**
   （フッタが消えても明細が増えれば通ってしまう）。定型要素とレコードキーの集合包含で検証する
-- `tests/prompts_contract.test.ts` — プロンプトが指示する `view` が enum に存在すること
+- `tests/prompts_contract.test.ts` — プロンプトと同梱 Skill が指示する `view` が enum に存在すること
 
 ### 7. enum 値を変える場合
 
