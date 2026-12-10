@@ -59,7 +59,7 @@ Recipe の詳しい使い分けは [レシピ集](recipes.md) を参照してく
 * **その他のエージェント** — Codex CLI / Gemini CLI などは [基本的な使い方](usage.md) の配置先にコピーすると自動トリガーできます。
 
 {% hint style="warning" %}
-plugin の `/plugin install` は**ローカル版 Claude Code CLI（ターミナル）**で使う slash command です。Web 版（claude.ai/code）のクラウドサンドボックスでは `bitbank` CLI を永続的に PATH へ通せないため、Skill が CLI を呼べません。ローカル環境で使ってください。
+plugin の `/plugin install` は**ローカル版 Claude Code CLI（ターミナル）**で使う slash command です。ローカル環境で使ってください。
 {% endhint %}
 
 ## 独自 Skill を追加する

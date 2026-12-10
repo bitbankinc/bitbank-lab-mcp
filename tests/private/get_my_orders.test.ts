@@ -203,7 +203,7 @@ describe('get_my_orders', () => {
 				orders: [
 					...rawActiveOrdersResponse.orders,
 					{
-						order_id: 56947594386,
+						order_id: 2101,
 						pair: 'eth_jpy',
 						side: 'buy',
 						type: 'limit',
@@ -225,7 +225,7 @@ describe('get_my_orders', () => {
 		assertOk(result);
 		// CANCELED_UNFILLED は除外され、UNFILLED / PARTIALLY_FILLED / INACTIVE の 3 件のみ
 		expect(result.data.orders).toHaveLength(3);
-		expect(result.data.orders.map((o) => o.order_id)).not.toContain(56947594386);
+		expect(result.data.orders.map((o) => o.order_id)).not.toContain(2101);
 		expect(result.summary).toContain('3件');
 		expect(result.summary).not.toContain('CANCELED_UNFILLED');
 		expect(result.meta.orderCount).toBe(3);
@@ -236,7 +236,7 @@ describe('get_my_orders', () => {
 			mockBitbankSuccess({
 				orders: [
 					{
-						order_id: 56975061085,
+						order_id: 2102,
 						pair: 'eth_jpy',
 						side: 'buy',
 						type: 'stop',
@@ -259,7 +259,7 @@ describe('get_my_orders', () => {
 		assertOk(result);
 		// INACTIVE は bitbank アプリで未約定注文として表示されるので、get_my_orders からも返す。
 		expect(result.data.orders).toHaveLength(1);
-		expect(result.data.orders[0].order_id).toBe(56975061085);
+		expect(result.data.orders[0].order_id).toBe(2102);
 		expect(result.data.orders[0].status).toBe('INACTIVE');
 		expect(result.summary).toContain('1件');
 	});
@@ -269,7 +269,7 @@ describe('get_my_orders', () => {
 			mockBitbankSuccess({
 				orders: [
 					{
-						order_id: 56975061086,
+						order_id: 2103,
 						pair: 'btc_jpy',
 						side: 'sell',
 						type: 'stop',
@@ -299,7 +299,7 @@ describe('get_my_orders', () => {
 				orders: [
 					...rawActiveOrdersResponse.orders,
 					{
-						order_id: 56975061099,
+						order_id: 2104,
 						pair: 'eth_jpy',
 						side: 'buy',
 						type: 'limit',
@@ -321,7 +321,7 @@ describe('get_my_orders', () => {
 		assertOk(result);
 		// REJECTED は終端ステータスなので ACTIVE_STATUSES から除外される
 		expect(result.data.orders).toHaveLength(3);
-		expect(result.data.orders.map((o) => o.order_id)).not.toContain(56975061099);
+		expect(result.data.orders.map((o) => o.order_id)).not.toContain(2104);
 	});
 
 	it('FULLY_FILLED は終端状態として除外する', async () => {
@@ -329,7 +329,7 @@ describe('get_my_orders', () => {
 			mockBitbankSuccess({
 				orders: [
 					{
-						order_id: 56975061087,
+						order_id: 2105,
 						pair: 'eth_jpy',
 						side: 'buy',
 						type: 'limit',

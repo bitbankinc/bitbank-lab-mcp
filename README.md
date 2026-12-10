@@ -3,7 +3,6 @@
 [![CI](https://github.com/bitbankinc/bitbank-lab-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/bitbankinc/bitbank-lab-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![npm](https://img.shields.io/npm/v/bitbank-lab-mcp.svg)](https://www.npmjs.com/package/bitbank-lab-mcp)
-[![CodeRabbit Pull Request Reviews](https://img.shields.io/coderabbit/prs/github/tjackiet/bitbank-lab-mcp?utm_source=oss&utm_medium=github&utm_campaign=tjackiet%2Fbitbank-lab-mcp&labelColor=171717&color=FF570A&link=https%3A%2F%2Fcoderabbit.ai&label=CodeRabbit+Reviews)](https://coderabbit.ai)
 
 > bitbank API のデータで暗号資産の市場分析をする MCP サーバーです。Claude / Cursor / Codex / Antigravity CLI などから使えます。
 
@@ -93,7 +92,6 @@ B に `BITBANK_MCP_APPS_EXECUTE=1` を足すと、確認カードのボタンで
 * **仕様上の保証ではありません**（MCP Apps 仕様の "Best Practices" の記述で、MUST / SHOULD ではない）
 * **ホストの更新で前提が崩れても、サーバーは検知できません**
 * 確認の状態（トークンと注文内容）を `~/.bitbank-lab-mcp/confirm` に置きます。**ファイルを読める AI エージェントには、このフォルダを許可しないでください**
-* Windows では、Claude Desktop のボタンが出ない見込みです（未確認）
 
 トークンが漏れた場合の被害は、**直前にプレビューした注文 1 件（一括取消なら 1 セット）が、期限（既定 60 秒、最長 5 分）内に 1 回実行されること**に限られます。金額・数量・ペア・方向は変えられません。詳細は [ADR-0007](docs/adr/0007-hitl-confirmation-token-delivery.md)。
 

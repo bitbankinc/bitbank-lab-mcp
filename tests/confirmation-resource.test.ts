@@ -32,7 +32,7 @@ afterEach(() => {
 	vi.unstubAllEnvs();
 });
 
-// ホストが結果 `_meta` を iframe に渡さないとき（Claude Desktop の更新後）の代わりの経路。`get_ui_snapshot` の `_meta` と同じ条件でだけトークンを渡す（ADR-0007）。
+// ホストが結果 `_meta` を iframe に渡さないときの代わりの経路。`get_ui_snapshot` の `_meta` と同じ条件でだけトークンを渡す（ADR-0007）。
 describe('readConfirmationResource', () => {
 	it('オプトイン + MCP Apps UI 宣言 + elicitation 非対応なら、注文の内容とトークンを本文で返す', () => {
 		vi.stubEnv('BITBANK_MCP_APPS_EXECUTE', '1');

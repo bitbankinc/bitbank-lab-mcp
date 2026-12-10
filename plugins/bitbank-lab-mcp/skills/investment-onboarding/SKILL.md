@@ -11,7 +11,6 @@ description: |
   レバレッジ）や戦術を明言している場合は、ヒアリングを省略して該当ガイドに
   直接バトンする。
 metadata:
-  author: bitbank-aiforge
   version: "1.0"
 ---
 

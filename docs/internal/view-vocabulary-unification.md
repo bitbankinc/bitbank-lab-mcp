@@ -957,7 +957,7 @@ PR 1 / #20 で「機械的に固定する」方針が `tests/view-structured-con
   （§4-4）で、既存テストもその構造を固定しているため。**alias を削除する PR 5 と同時に行う**のが適切。
 - **`get_tickers_jpy` の `view`（`items` / `ranked`）は名前が誤用**（射影であって量でも形式でもない）。
   §6-3 の決定どおり本統一の対象外とし、[tjackiet/bitbank-lab-mcp#415](https://github.com/tjackiet/bitbank-lab-mcp/issues/415)
-  で `includeRanked: boolean`（既定 `true`）に置き換えた（0.7.0。利用者がほぼいないため alias の猶予は置いていない）。
+  で `includeRanked: boolean`（既定 `true`）に置き換えた（0.7.0。alias は設けていない）。
 
 ### 7-4. PR 4 で実際に入ったもの
 

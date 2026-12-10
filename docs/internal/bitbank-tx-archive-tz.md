@@ -76,4 +76,4 @@
 - 実装: `lib/tx-archive.ts`（日付キー導出）、`tools/get_flow_metrics.ts` / `tools/analyze_volume_profile.ts`（取得戦略）、`tools/get_transactions.ts`（404 ヒント）
 - テスト: `tests/lib/tx-archive.test.ts`, `tests/get_flow_metrics.test.ts`（JST 早朝回帰）, `tests/get_transactions.test.ts`
 - candlestick 側の暦日仕様: `docs/internal/bitbank-candle-tz.md`
-- 公式ドキュメント (`bitbankinc/bitbank-api-docs`) はアーカイブの暦日基準・公開タイミングを明記していないため、本実測ログを社内一次ソースとする。
+- 公式ドキュメント (`bitbankinc/bitbank-api-docs`) はアーカイブの暦日基準・公開タイミングを明記していない。
