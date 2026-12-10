@@ -713,7 +713,7 @@ SDK `createRequestStateCodec.bind`）+ action / digest / one-time nonce（`withE
 UI スナップショット（`src/ui-snapshot-cache.ts`）も `sessionId + resourceUri` をキーにし、
 別セッションによる取得・上書き・削除を防ぐ。
 
-**本命は経路 1 の普及**である。ホストが elicitation を宣言すれば経路 2 は不要になる。
+**本命は経路 1 の普及**である。ホストが form の elicitation を宣言すれば（2025 系の空の宣言を含む）経路 2 は不要になる。url だけの宣言では経路 2 が残る。
 
 ## 関連
 
