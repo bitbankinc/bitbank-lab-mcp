@@ -421,6 +421,7 @@ stdio のままなら `sessionId` が常に undefined なので、束縛を足�
 ### C. 確認トークンのリソース（`bitbank-confirmation://{app}`）— **採用（2026-11-11）**
 
 **背景**: 結果 `_meta` だけに頼る経路 2 は、`_meta` が iframe に届かないホストでは動かない（fail-closed）。
+2026-11-11 には、サーバーの記録で preview の約 1 秒後に `get_ui_snapshot` が呼ばれていたが、ボタンは出なかった。
 
 **決定**: 一覧に出さないリソーステンプレート `bitbank-confirmation://{app}`（`{app}` は確認 UI
 `ui://{app}/confirm.html` の名前）を足し、本文（`contents[0].text`）に `{ structuredContent, confirmation }` を返す。
