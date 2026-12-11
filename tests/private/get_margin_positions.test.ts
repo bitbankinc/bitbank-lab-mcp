@@ -482,14 +482,14 @@ describe('get_margin_positions — pair の正規化', () => {
 	it('ALLOWED_PAIRS に無い pair でも取得層で落とさない（上場廃止ペアの建玉）', async () => {
 		const delisted = {
 			...rawMarginPositionsResponse,
-			positions: [{ ...rawMarginPositionsResponse.positions[0], pair: 'MONA_JPY' }],
+			positions: [{ ...rawMarginPositionsResponse.positions[0], pair: 'ZZZ_JPY' }],
 		};
 		setupFetchMock(mockBitbankSuccess(delisted));
 
 		const { default: getMarginPositions } = await import('../../tools/private/get_margin_positions.js');
-		const result = await getMarginPositions({ pair: 'mona_jpy' });
+		const result = await getMarginPositions({ pair: 'zzz_jpy' });
 
 		assertOk(result);
-		expect(result.data.positions.map((p) => p.pair)).toEqual(['mona_jpy']);
+		expect(result.data.positions.map((p) => p.pair)).toEqual(['zzz_jpy']);
 	});
 });

@@ -149,7 +149,7 @@ describe('preview_cancel_order', () => {
 		it('stop 注文ではトリガー価格を summary に含む', async () => {
 			mockGetOrderOnce(
 				mockOrder({
-					order_id: 56975222901,
+					order_id: 2201,
 					pair: 'eth_jpy',
 					side: 'buy',
 					type: 'stop',
@@ -158,7 +158,7 @@ describe('preview_cancel_order', () => {
 				}),
 			);
 			const previewCancelOrder = await loadPreviewCancelOrder();
-			const result = await previewCancelOrder({ pair: 'eth_jpy', order_id: 56975222901 });
+			const result = await previewCancelOrder({ pair: 'eth_jpy', order_id: 2201 });
 
 			assertOk(result);
 			expect(result.summary).toContain('stop');

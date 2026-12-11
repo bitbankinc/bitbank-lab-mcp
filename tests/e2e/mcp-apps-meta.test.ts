@@ -123,7 +123,7 @@ describe('E2E: MCP Apps `_meta` 経由の確認トークン配送', () => {
 		expect(JSON.stringify(snapshot.structuredContent)).not.toContain(payload?.confirmation_token as string);
 	}, 30_000);
 
-	// ホストが結果 `_meta` を iframe に渡さないとき（Claude Desktop の更新後）、確認カードは本文でトークンを受け取るリソースを読む。
+	// ホストが結果 `_meta` を iframe に渡さないとき、確認カードは本文でトークンを受け取るリソースを読む。
 	it('確認トークンのリソースは、preview と同じ内容とトークンを本文で返す（resources/list には出ない）', async () => {
 		client = createAppUiClient();
 		await client.connect(createTransport({ BITBANK_MCP_APPS_EXECUTE: '1' }));

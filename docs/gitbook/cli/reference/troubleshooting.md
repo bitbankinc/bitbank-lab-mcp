@@ -39,12 +39,8 @@ bitbank API のレートリミットに到達すると、CLI は終了コード 
 `/plugin install` の後に Skill がトリガーされない場合は、次の順で対処します。
 
 1. **Claude Code を最新へ更新** — plugin 機能は新しめの本体が前提です（概ね v2.1 系以降）。
-2. **完全に再起動** — `/reload-plugins` で済ませず、一度 Claude Code を終了してから起動し直します。
+2. **完全に再起動** — 一度 Claude Code を終了してから起動し直します。
 3. **キャッシュを消して再インストール** — `rm -rf ~/.claude/plugins/cache/<plugin>` してから入れ直します。
-
-{% hint style="warning" %}
-`/reload-plugins` の表示カウンタは、実際のロード数と一致しないことがあります。数字を当てにせず、実際に Skill を呼んで（例:「BTC の RSI を見て」）トリガーされるかで確認してください。
-{% endhint %}
 
 ## それでも解決しないとき
 

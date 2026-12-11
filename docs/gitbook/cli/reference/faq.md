@@ -34,7 +34,7 @@ Node.js **20 以上**で動作し、Linux / macOS / Windows に対応してい�
 
 ## Web 版（claude.ai/code）で plugin は使えますか？
 
-`/plugin install` はローカル版 Claude Code CLI（ターミナル）向けの slash command です。Web 版のクラウドサンドボックスは一時的で `bitbank` CLI を永続的に PATH へ通せないため、Skill が CLI を呼べません。ローカル環境で使ってください。
+`/plugin install` はローカル版 Claude Code CLI（ターミナル）向けの slash command です。ローカル環境で使ってください。
 
 ## ペーパートレードは実際の注文を出しますか？
 

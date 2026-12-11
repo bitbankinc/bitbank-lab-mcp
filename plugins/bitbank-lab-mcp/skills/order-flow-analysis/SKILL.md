@@ -10,7 +10,6 @@ description: |
   数秒〜数分の執行タイミングの判断には使わない。
   通貨ペアはユーザーの指定に従い、指定がなければ BTC/JPY。
 metadata:
-  author: bitbank-aiforge
   version: "1.0"
 ---
 

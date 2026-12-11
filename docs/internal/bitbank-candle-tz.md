@@ -232,4 +232,4 @@ JST 1 年の窓は UTC 年 chunk 2 本に割れる（JST 年頭は UTC 前年）
 - 実装: `tools/get_candles.ts` (`computeAnchorSpan`, sub-day fetch window)
 - テスト: `tests/get_candles.test.ts`（tz anchor・UTC API key・multi-day window）
 - 利用者向け: `docs/tools.md`, `src/schema/market-data.ts`
-- 公式ドキュメント (`bitbankinc/bitbank-api-docs/master/public-api.md`) はタイムゾーンを明記していないため、本実測ログを社内一次ソースとする。
+- 公式ドキュメント (`bitbankinc/bitbank-api-docs/master/public-api.md`) はタイムゾーンを明記していない。

@@ -22,16 +22,4 @@
 | [rollback-guide.md](rollback-guide.md) | リリースのロールバック手順 |
 | [gitbook/](gitbook/) | 公開ドキュメントサイトの原稿（.gitbook.yaml から参照） |
 
-## 過去の作業記録・運用雛形（初見では読まなくてよい）
-
-時点依存の引き継ぎメモや、精度点検の運用で使うチェックリスト・ログ雛形。歴史的経緯を調べるとき以外は開かなくてよい。
-
-| ファイル | 内容 |
-|---|---|
-| [private-api-handoff.md](private-api-handoff.md) / [private-api-p3-handoff.md](private-api-p3-handoff.md) | Private API 精度点検の引き継ぎメモ |
-| [market-data-accuracy-checklist.md](market-data-accuracy-checklist.md) / [private-api-accuracy-checklist.md](private-api-accuracy-checklist.md) | 精度スポットチェックの手順書 |
-| [market-data-accuracy-log.example.md](market-data-accuracy-log.example.md) / [private-api-accuracy-log.example.md](private-api-accuracy-log.example.md) | 点検ログの雛形（実ログはローカル専用で git 対象外） |
-| [private-api-spot-check-prompts.md](private-api-spot-check-prompts.md) | 点検用プロンプト集 |
-| [claude-code-request-analyze-indicators-macd-content.md](claude-code-request-analyze-indicators-macd-content.md) | 過去の調査依頼メモ |
-
 `*.local.md` / `*.local.bak` はローカル専用（git 対象外）。
