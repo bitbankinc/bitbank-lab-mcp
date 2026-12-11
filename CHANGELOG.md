@@ -7,6 +7,19 @@
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-11
+
+番号は fork（tjackiet/bitbank-lab-mcp）の PR。
+
+### Changed
+
+- plugin manifest と marketplace の author / owner を、`package.json` と LICENSE と同じ `Bitbank, Inc.` にそろえる（#499）。
+- docs・スキーマの説明文・コードコメント・テストの記述を見直す（表現の一般化、不要な記述の削除、テストデータの合成値化）。ツールの動作と入出力は変えていない（#497 / #499）。
+
+### Security
+
+- `cross-spawn` を 7.0.6 から 7.1.2 に更新（`@modelcontextprotocol/sdk` 経由。Windows でのコマンド注入の critical / high 脆弱性）（#498）。
+
 ## [0.9.0] - 2026-11-30
 
 番号は fork（tjackiet/bitbank-lab-mcp）の PR。
