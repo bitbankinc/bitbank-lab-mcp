@@ -1,10 +1,19 @@
 ---
-description: Claude Code / Cursor / Codex / Gemini CLI に Plugin として導入する手順
+description: Claude Desktop / Claude Code / Cursor / Codex / Gemini CLI に Plugin として導入する手順
 ---
 
-# Plugin 導入（Claude Code / Cursor / Codex / Gemini CLI）
+# Plugin 導入（Claude Desktop / Claude Code / Cursor / Codex / Gemini CLI）
 
 これらのクライアントには plugin manifest（Claude Code 用の `plugins/bitbank-lab-mcp/.claude-plugin/plugin.json` ほか3種）を同梱しています。各クライアントの `/plugin install`（または相当のコマンド）でこのリポジトリを指定するだけでセットアップが完了します。
+
+plugin には、[プロンプト集](../guides/prompts.md) と同じ内容の Skill（9 種）が入っています。メニューから選ばなくても、普通の質問で使われます。
+
+## Claude Desktop の場合
+
+「カスタマイズ」→「プラグイン」→「追加」→「マーケットプレイスを追加」で `bitbankinc/bitbank-lab-mcp` を入れ、「＋」で追加します。
+
+* チャットは plugin の MCP サーバーを起動しません。ツールは [Claude Desktop](claude-desktop.md) の設定で別に登録してください。
+* 設定のサーバー名を `bitbank-lab-mcp` にしていると「＋」が出ません（plugin と同名のため）。
 
 ## クライアントごとの API キーの渡し方
 

@@ -7,6 +7,28 @@
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-11-30
+
+番号は fork（tjackiet/bitbank-lab-mcp）の PR。
+
+### Added
+
+- plugin に Agent Skill を 8 種追加（既存の `investment-onboarding` と合わせて 9 種）。MCP の Prompt 9 本と同じ判断ルールを持ち、メニューから Prompt を選ばなくても、普通の会話（「ETH はどこで止まりそう？」など）で読み込まれる。Prompt は BTC（ETH 版は ETH）固定だが、Skill はユーザーが言った JPY 建てペアで動く（指定がなければ BTC/JPY）。追加したのは `support-resistance-analysis`（サポレジ）/ `chart-pattern-analysis`（パターン）/ `indicator-analysis`（主要指標）/ `order-flow-analysis`（フロー）/ `beginner-price-analysis`（🔰 価格分析。BTC 版と ETH 版を 1 本にまとめた）/ `trending-coins`（🔰 注目コイン）/ `morning-report`（おはようレポート）/ `portfolio-report`（ポートフォリオ）（#491 / #493 / #495 / #496）。
+- `portfolio-report`：API キーが無く `analyze_my_portfolio` が見えないときは、口座の情報を取得できない旨と設定方法を伝えて止まる。公開データのツールで代用したり、残高を推測したりしない（#496）。
+
+### Changed
+
+- MCP Prompt 9 本の本文を、同梱 Skill の `SKILL.md`（`<!-- prompt:start -->`〜`<!-- prompt:end -->`）から生成する（`scripts/gen_skill_prompts.ts` で `src/prompts/skill-sections.generated.ts` に埋め込む。`plugins/` は npm に入らないため実行時には読まない）。Prompt の名前・説明・出力の見出しは変えない。本文の書式は「【ツール】」などから Markdown の見出しに変わる（#491 / #493 / #495 / #496）。
+- サポレジの Prompt / Skill：板の範囲を「通常 ±5〜6%」と決め打ちせず、`get_orderbook`（raw）の最も遠い買い・売り価格から確かめる。板の範囲はペアと板の厚みで変わり、ETH/JPY では −9.8%〜+22.2% のこともあった。板の数量は base 通貨の単位で書く（#491）。
+- パターンの Prompt / Skill：`analyze_candle_patterns` の引数を `type=1day` から `timeframe=1day` に直す。`type` はスキーマに無く無視されていた。既定値も `1day` なので挙動は変わらない（#491）。
+- フローの Prompt / Skill：約定 300 件が何時間分になるかはペアの出来高で変わるので、実取得範囲を読んで、見た時間幅を結論に添える（#493）。
+- README・docs：Claude Desktop のチャットで plugin を入れる手順を書く。チャットは plugin の MCP サーバーを起動しないのでツールは別に登録すること、設定のサーバー名が plugin と同じ `bitbank-lab-mcp` だと「＋」が出ないことも書く。プロンプト集に対応する Skill を載せ、「自然な質問でもプロンプトが選ばれる」としていた説明を、普通の質問で使われるのは plugin の Skill だと直す。注目コインの使用ツールを `get_tickers_jpy` から `analyze_currency_strength` に直す（#494 ほか）。
+- 開発：`tests/skills-contract.test.ts` を足す（生成物と `SKILL.md` のずれ、Skill の命名規則、INDEX と `.claude/skills` のリンク、残すべきルールの文言）。`tests/prompts_contract.test.ts` の `view` の検査を Skill の markdown にも効かせる。`.claude/skills/` のリンク検査は、リンク先のパスを書いた普通のファイルを、git が symlink（mode 120000）として持つときだけたどる（`core.symlinks=false` の checkout 向け）（#491 / #492）。
+
+### Fixed
+
+- おはようレポートの Prompt / Skill：直近 24 時間の close が 1 点だけのとき、スパークラインの x の計算が 0 ÷ 0 になっていた。線を描かず、その 1 点の値を示す。`get_candles` は日をまたぐ取得で片方の日が無くても成功を返すので、UTC の日付が変わった直後（JST 9 時ごろ）に起こりうる（#496）。
+
 ## [0.8.2] - 2026-11-26
 
 番号は fork（tjackiet/bitbank-lab-mcp）の PR。
