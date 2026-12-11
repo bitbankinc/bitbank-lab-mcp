@@ -10,7 +10,6 @@ description: |
   「ローソク足の形で何か出てる？」「パターン分析して」のような発話で使う。
   通貨ペアはユーザーの指定に従い、指定がなければ BTC/JPY。
 metadata:
-  author: bitbank-aiforge
   version: "1.0"
 ---
 

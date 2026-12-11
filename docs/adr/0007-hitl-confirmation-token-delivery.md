@@ -119,8 +119,6 @@ env.hasElicitationCapability        {"viaInitialize":false,"viaEnvelope":false}
 - negotiate されたのは 2025-11-25。本リポジトリ SDK の `LATEST_PROTOCOL_VERSION` と同値で、
   2026-07-28 は土俵に上がっていない
 
-**結論: elicitation 対応を待つには Anthropic 側の実装と本リポジトリ SDK 更新の両方が必要で、ETA が無い。**
-
 ### 計測 3: 仕様側の記述（Web 調査 / 2026-08-13 再確認）
 
 MCP Apps（SEP-1865）の仕様本文 `specification/2026-01-26/apps.mdx` に該当記述がある。
@@ -422,10 +420,8 @@ stdio のままなら `sessionId` が常に undefined なので、束縛を足�
 
 ### C. 確認トークンのリソース（`bitbank-confirmation://{app}`）— **採用（2026-11-11）**
 
-**背景**: 2026-11 の Claude Desktop は、iframe に渡すツール結果から `_meta` を落とすようになった。
-push（`ui/notifications/tool-result`）だけでなく、iframe 自身が呼んだ `get_ui_snapshot` の結果でも同じだった
-（サーバーの記録で preview の約 1 秒後に `get_ui_snapshot` が呼ばれていることを確認したが、ボタンは出なかった）。
-結果 `_meta` だけに頼る経路 2 は、このホストでは動かない（fail-closed）。
+**背景**: 結果 `_meta` だけに頼る経路 2 は、`_meta` が iframe に届かないホストでは動かない（fail-closed）。
+2026-11-11 には、サーバーの記録で preview の約 1 秒後に `get_ui_snapshot` が呼ばれていたが、ボタンは出なかった。
 
 **決定**: 一覧に出さないリソーステンプレート `bitbank-confirmation://{app}`（`{app}` は確認 UI
 `ui://{app}/confirm.html` の名前）を足し、本文（`contents[0].text`）に `{ structuredContent, confirmation }` を返す。
@@ -467,7 +463,6 @@ push（`ui/notifications/tool-result`）だけでなく、iframe 自身が呼ん
   中身の無い印を別プロセスの掃除が期限切れと見て消すことも無い。印を置けなければ実行しない。期限切れの印は掃除する
 - ファイル名はキーとトークンのハッシュ。フォルダがシンボリックリンク・他人の所有・権限を絞れないときは共有せず、従来のプロセス内の動きに戻る
 - Windows では共有しない。mode が効かず、ACL を確かめる処理も入れていないので、本人だけに閉じられたと言えないため。
-  Claude Desktop ではカード側のプロセスが控えを読めず、ボタンが出ない見込み（未確認）
 - 控えをファイルに書けなかったときは警告をログに残す（`shared_snapshot_write_failed`）。カード側のプロセスは控えを読めずボタンが出ないが、発注はされない側に倒れる
 - ファイルのトークンは、カードが受け取ったと知らせたら消す。カードはトークンを取り込んだら、受け取ったトークンを添えて
   `get_ui_snapshot` を呼ぶ（`confirmation_token`）。サーバーはファイルの今のトークンが同じときだけ消す（`forgetSharedUiSnapshotMeta`。
@@ -544,8 +539,6 @@ preview → カード側でトークン → 発注 → もう一方での使い�
 - **ホストのアップデートで壊れても、サーバー側では検知できない。** ホストが `_meta` を
   モデルコンテキストに含めるようになった瞬間、LLM は token を読めるようになるが、
   サーバーからはその変化が観測できない。**壊れ方は静か**
-- 当該領域は実装が流動的（`structuredContent` の喪失回帰など、Anthropic のトラッカーに
-  2026-05〜08 の issue が複数）。挙動は再測定なしに前提にできない
 - 「iframe 起源か LLM 起源か」を識別できないという SEP-1865 の根本問題は未解決のまま。
   今回は「LLM が読めない値を持っているか」で代替しているだけ
 
@@ -721,9 +714,7 @@ SDK `createRequestStateCodec.bind`）+ action / digest / one-time nonce（`withE
 UI スナップショット（`src/ui-snapshot-cache.ts`）も `sessionId + resourceUri` をキーにし、
 別セッションによる取得・上書き・削除を防ぐ。
 
-**本命は経路 1 の普及**である。Claude Desktop が elicitation を宣言すれば経路 2 は不要になる
-（`anthropics/claude-ai-mcp#153` が Open・担当者付き。`clientInfo` が `claude-ai` であることから
-claude.ai 向けトラッカーが Desktop の直接の窓口とみなせる）。計測 2 の実測値を添えて要望を出す。
+**本命は経路 1 の普及**である。ホストが form の elicitation を宣言すれば（2025 系の空の宣言を含む）経路 2 は不要になる。url だけの宣言では経路 2 が残る。
 
 ## 関連
 

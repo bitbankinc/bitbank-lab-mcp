@@ -341,7 +341,7 @@ const HoldingPnlSchema = z.object({
 		.nonnegative()
 		.optional()
 		.describe(
-			'上のクランプで原価側に吸収された数量の合計（base 建て、正値）。qty_clamp_count が 0 でないときのみ出す。**丸めていない**（reconstructed_qty と同じ理由）。#89 より前は数量にも同じクランプが効いており、この量がそのまま reconstructed_qty を実残高側へ押し戻して乖離を消していた（実口座では欠落の 96% がこれで消え cost_basis_reliable=true を素通りしていた）。現在は数量側をクランプしないので押し戻しは起きず、本値は「どれだけの売却数量が原価ゼロで処理されたか」＝ realized_pnl の過大寄りの度合いを読むための値。**出庫（withdrawal）側の同型クランプは数えていない**——#89 が扱ったのは売りのクランプだけで、出庫の数量は従来どおり保有量でクランプしている',
+			'上のクランプで原価側に吸収された数量の合計（base 建て、正値）。qty_clamp_count が 0 でないときのみ出す。**丸めていない**（reconstructed_qty と同じ理由）。#89 より前は数量にも同じクランプが効いており、この量がそのまま reconstructed_qty を実残高側へ押し戻して乖離を消していた。現在は数量側をクランプしないので押し戻しは起きず、本値は「どれだけの売却数量が原価ゼロで処理されたか」＝ realized_pnl の過大寄りの度合いを読むための値。**出庫（withdrawal）側の同型クランプは数えていない**——#89 が扱ったのは売りのクランプだけで、出庫の数量は従来どおり保有量でクランプしている',
 		),
 });
 
@@ -709,7 +709,7 @@ const ClosedPositionPnlSchema = z.object({
 			'holdings[].unpriced_deposit_count と同義（入庫日の始値を解決できず取得原価にも復元数量にも算入しなかった DONE 暗号資産入庫の件数、当該銘柄・全履歴）。この銘柄の realized_pnl は、この件数の入庫を原価ゼロ扱いで除外して算出されている。売り切り銘柄は holdings に載らずこの件数の置き場が無かった（#77 で認識済みの制約）が、本配列がその置き場になる。0 件のときはキーごと省く。realized_pnl_unavailable_reason が立つ要素では本フィールドも undefined（原価計算そのものを試みていない）',
 		),
 	realized_pnl_unavailable_reason: PortfolioCostBasisUnavailableReasonEnum.optional().describe(
-		'realized_pnl を算出できなかった理由（#93）。設定されている場合 realized_pnl / priced_deposit_count / unpriced_deposit_count はいずれも undefined——原価計算そのものを試みていない。暗号資産の DONE 入庫はあるが約定履歴にも現在残高にも現れない銘柄（入出金履歴だけから検出した銘柄）で立ち、値は 2 通り: untracked_trade_suspected=約定履歴を全件取得できている実行での検出（既定）, history_truncated=約定履歴が件数上限で打ち切られている実行での検出——tradedAssets が実際の取引所約定の部分集合でしかないため、取引所で売買した銘柄まで「約定に現れない」と誤検出しうる。この場合は取得漏れの可能性そのものより先に「打ち切りで見えていないだけ」の可能性を優先する（qtyMismatchReasonFor が has_crypto_deposits / history_truncated を数量乖離の untracked 系より優先する非対称と揃えている）。**holdings[].cost_basis_unavailable_reason と同じ enum を共有するが意味は異なる**——あちらは「原価計算を試みたが確定できなかった」、こちらは「原価計算の入力（約定履歴）自体が無く、そもそも試みていない」。本フィールドが立つ要素は closed_position_realized_pnl / closed_position_asset_count の集計に含まれない（realized_pnl を持たないため和の対象外）。**closedSuppressed（入庫日価格を解決できない売り切り銘柄が 1 件でもあると closed_position_realized_pnl 自体を undefined にする既存の抑止、#92）とは独立に動く**——closed_position_realized_pnl / closed_position_asset_count が undefined の実行でも、本フィールドが立つ要素は closed_positions 配列に残る。**入出金履歴の取得自体が信頼できない実行（holdings[].cost_basis_unavailable_reason=dw_fetch_failed / dw_history_incomplete に相当する状態）では検出そのものを行わない**——出庫による除外判定（下記の限界 (2)）が入出金履歴の完全性に依存するため、取得できていない出庫を見落として誤検出する恐れがある。この場合 closed_positions に検出エントリは現れず、警告も出ない（CodeRabbit review, PR #95）。**断定はできない**——untracked_trade_suspected でも「入庫はあるが痕跡が消えている」状態は他の要因（例: 履歴に現れない出庫）でも起こりうる。**この検出にも限界がある**——(1) 入庫そのものが無く、取引所約定も無く、販売所（即時売買）のみで売買を完結させた銘柄は入出金履歴にも約定履歴にも痕跡が残らないため検出できない, (2) DONE の暗号資産出庫が 1 件でもある銘柄は対象から除外する（出庫だけで残高ゼロが説明できるありふれたケースを誤検知しないための保守的な判断）ため、出庫と販売所処分が同一銘柄に混在するケースは見逃す（取得漏れを見逃す方向にのみ誤り、無い懸念を警告する方向には誤らない）',
+		'realized_pnl を算出できなかった理由（#93）。設定されている場合 realized_pnl / priced_deposit_count / unpriced_deposit_count はいずれも undefined——原価計算そのものを試みていない。暗号資産の DONE 入庫はあるが約定履歴にも現在残高にも現れない銘柄（入出金履歴だけから検出した銘柄）で立ち、値は 2 通り: untracked_trade_suspected=約定履歴を全件取得できている実行での検出（既定）, history_truncated=約定履歴が件数上限で打ち切られている実行での検出——tradedAssets が実際の取引所約定の部分集合でしかないため、取引所で売買した銘柄まで「約定に現れない」と誤検出しうる。この場合は取得漏れの可能性そのものより先に「打ち切りで見えていないだけ」の可能性を優先する（qtyMismatchReasonFor が has_crypto_deposits / history_truncated を数量乖離の untracked 系より優先する非対称と揃えている）。**holdings[].cost_basis_unavailable_reason と同じ enum を共有するが意味は異なる**——あちらは「原価計算を試みたが確定できなかった」、こちらは「原価計算の入力（約定履歴）自体が無く、そもそも試みていない」。本フィールドが立つ要素は closed_position_realized_pnl / closed_position_asset_count の集計に含まれない（realized_pnl を持たないため和の対象外）。**closedSuppressed（入庫日価格を解決できない売り切り銘柄が 1 件でもあると closed_position_realized_pnl 自体を undefined にする既存の抑止、#92）とは独立に動く**——closed_position_realized_pnl / closed_position_asset_count が undefined の実行でも、本フィールドが立つ要素は closed_positions 配列に残る。**入出金履歴の取得自体が信頼できない実行（holdings[].cost_basis_unavailable_reason=dw_fetch_failed / dw_history_incomplete に相当する状態）では検出そのものを行わない**——出庫による除外判定（下記の限界 (2)）が入出金履歴の完全性に依存するため、取得できていない出庫を見落として誤検出する恐れがある。この場合 closed_positions に検出エントリは現れず、警告も出ない。**断定はできない**——untracked_trade_suspected でも「入庫はあるが痕跡が消えている」状態は他の要因（例: 履歴に現れない出庫）でも起こりうる。**この検出にも限界がある**——(1) 入庫そのものが無く、取引所約定も無く、販売所（即時売買）のみで売買を完結させた銘柄は入出金履歴にも約定履歴にも痕跡が残らないため検出できない, (2) DONE の暗号資産出庫が 1 件でもある銘柄は対象から除外する（出庫だけで残高ゼロが説明できるありふれたケースを誤検知しないための保守的な判断）ため、出庫と販売所処分が同一銘柄に混在するケースは見逃す（取得漏れを見逃す方向にのみ誤り、無い懸念を警告する方向には誤らない）',
 	),
 });
 
@@ -1244,7 +1244,7 @@ export const PreviewOrderInputSchema = z
 		side: z.enum(['buy', 'sell']).describe('売買方向'),
 		type: SpotOrderTypeEnum.describe(
 			'注文タイプ（limit / market / stop / stop_limit）。' +
-				'※ take_profit / stop_loss / losscut は本実装では未対応（公式 docs の動作仕様が曖昧なため意図的に除外）。',
+				'※ take_profit / stop_loss / losscut は本実装では未対応（意図的に除外）。',
 		),
 		post_only: z.boolean().optional().describe('Post Only（limit のみ有効。Maker 手数料を確保）'),
 		trigger_price: OrderDecimalStringSchema.optional().describe(
@@ -1318,7 +1318,7 @@ export const CreateOrderInputSchema = z
 		side: z.enum(['buy', 'sell']).describe('売買方向'),
 		type: SpotOrderTypeEnum.describe(
 			'注文タイプ（limit / market / stop / stop_limit）。' +
-				'※ take_profit / stop_loss / losscut は本実装では未対応（公式 docs の動作仕様が曖昧なため意図的に除外）。',
+				'※ take_profit / stop_loss / losscut は本実装では未対応（意図的に除外）。',
 		),
 		post_only: z.boolean().optional().describe('Post Only（limit のみ有効。Maker 手数料を確保）'),
 		trigger_price: OrderDecimalStringSchema.optional().describe(

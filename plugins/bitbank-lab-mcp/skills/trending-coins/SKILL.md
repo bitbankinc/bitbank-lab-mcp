@@ -8,7 +8,6 @@ description: |
   のような、特定の銘柄を決めずに注目銘柄を知りたい発話で使う。
   特定の銘柄を詳しく見たい発話には使わない。
 metadata:
-  author: bitbank-aiforge
   version: "1.0"
 ---
 

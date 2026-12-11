@@ -59,7 +59,7 @@ describe('issue #126 構造ゲート — BTC/JPY 日足 実データ回帰', () 
 			expect(valleys).not.toContain(IDX.notAPivot);
 		});
 
-		it('8/14 の安値は 8/16 より低い（外部レビューの D3 が誤診である実データ上の根拠）', () => {
+		it('8/14 の安値は 8/16 より低い', () => {
 			expect(candles[IDX.trueTrough2].low).toBeLessThan(candles[IDX.notAPivot].low);
 			expect(candles[IDX.trueTrough2].low).toBe(9_955_830);
 			expect(candles[IDX.notAPivot].low).toBe(9_998_855);

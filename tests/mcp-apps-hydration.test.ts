@@ -423,7 +423,7 @@ describe('タイマー注入', () => {
 	});
 });
 
-// Claude Desktop の更新後、ホストが ui/notifications/tool-result の `_meta` を iframe に渡さず、確認トークンが届かなくなった（確認カードのボタンが出ない）。
+// ホストが ui/notifications/tool-result の `_meta` を iframe に渡さないと、確認トークンが届かない（確認カードのボタンが出ない）。
 describe('pullConfirmationIfMissing（push にトークンが無いときの取り直し）', () => {
 	const TOKEN_META = { [CONFIRMATION_META_KEY]: { confirmation_token: 'tok', expires_at: 1_900_000_000_000 } };
 	const PREVIEW = {

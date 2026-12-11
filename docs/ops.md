@@ -32,7 +32,7 @@ git tag v0.5.0 && git push origin v0.5.0
 |---|---|
 | 1. CI gate | lint / typecheck / test をタグ時点のコードで再実行 |
 | 2. npm publish | [`bitbank-lab-mcp`](https://www.npmjs.com/package/bitbank-lab-mcp) を npm に公開 |
-| 3. Docker push | `ghcr.io/tjackiet/bitbank-lab-mcp` に push |
+| 3. Docker push | `ghcr.io/bitbankinc/bitbank-lab-mcp` に push |
 | 4. GitHub Release | changelog 自動生成でリリース作成 |
 
 #### Pre-release

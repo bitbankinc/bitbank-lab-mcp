@@ -145,7 +145,6 @@ MCP 仕様（SEP-1624 の整理）では `CallToolResult.content` と `structure
 | Claude Desktop | 主に LLM 入力 | 表示／補助。基本は LLM の主入力ではない（仕様保証ではない） |
 | Claude Code | 主に LLM 入力 | バージョンによっては LLM 入力に流す挙動が観測されている（`anthropics/claude-code#15412`） |
 | VS Code | 補助 | **`structuredContent` を優先的にモデルに渡す** |
-| Cursor / Windsurf | 主に LLM 入力 | 無視する実装が多い |
 | OpenAI Apps SDK | 会話に出る | ウィジェット用途。`structuredContent` と `content` は会話トランスクリプトに出る前提。`_meta` はコンポーネントへ転送 |
 
 このため本プロジェクトでは次の原則を採る:
@@ -169,8 +168,8 @@ MCP 仕様（SEP-1624 の整理）では `CallToolResult.content` と `structure
    サーバーは iframe 起源と LLM 起源の `tools/call` を区別できないため、**トークン所持そのものが認可の実体**になる。この設計は「ホストが `_meta` をモデルコンテキストに入れない」という**観測された挙動**への依存であり、仕様上の保証ではない。だから既定 off。詳細と計測値は ADR-0007。
    `_meta` に載るのは **elicitation 非対応と判定した経路だけ**なので、elicitation 対応ホストには一切載らない（優先順位は逆転しない）。
 
-   ホストが結果 `_meta` を iframe に渡さない場合（2026-11 の Claude Desktop）、iframe は一覧に出さないリソース `bitbank-confirmation://{app}` を読み、本文でトークンを受け取る。渡す条件は `_meta` と同じで、満たさなければ本文は空（ADR-0007 判断事項 C）。
-   Claude Desktop はチャットのツール実行とカードの要求を別々のサーバープロセスで受けるので、オプトイン時は preview の控え・署名鍵に混ぜる乱数・使用済みトークンの印を `~/.bitbank-lab-mcp/confirm`（本人だけが読み書きできるフォルダ）で共有する。トークンが通る範囲は「同じ OS ユーザーで、このフォルダを使うプロセス」に広がる。Windows では共有しないので、Claude Desktop ではボタンが出ない見込み（未確認。ADR-0007 判断事項 D）。
+   ホストが結果 `_meta` を iframe に渡さない場合、iframe は一覧に出さないリソース `bitbank-confirmation://{app}` を読み、本文でトークンを受け取る。渡す条件は `_meta` と同じで、満たさなければ本文は空（ADR-0007 判断事項 C）。
+   チャットのツール実行とカードの要求を別々のサーバープロセスで受けるホストがあるので、オプトイン時は preview の控え・署名鍵に混ぜる乱数・使用済みトークンの印を `~/.bitbank-lab-mcp/confirm`（本人だけが読み書きできるフォルダ）で共有する。トークンが通る範囲は「同じ OS ユーザーで、このフォルダを使うプロセス」に広がる。Windows では共有しないので、そうしたホストではボタンが出ない（ADR-0007 判断事項 D）。
    ツール結果通知（`ui/notifications/tool-result`）を配信しないホストでは、iframe が接続成立後に `get_ui_snapshot` を呼んで確認カードを自力で復元する（pull 型 hydration）。この復元は**上限付きリトライ**（初回 2.5 秒待機 → 2 秒 → 4 秒の計 3 回）で行い、**すべて失敗したら「復元できませんでした。内容はチャット本文で確認できます」と明示する**（「復元中」の案内のまま固まらせない）。制御は `src/mcp-apps-hydration.ts` に一本化してあり、iframe のアンマウント時には実行中の取得も含めて停止する。
 3. **フォールバック（どちらの経路も使えないホスト）** — `content` / `structuredContent` / `_meta` のいずれにも `confirmation_token` / `expires_at` を返さない。プレビュー内容だけを返し、「このホストでは取引実行に対応していない」旨を `content[0].text` に明記する。LLM が `create_order` / `cancel_order` / `cancel_orders` を直接呼んでも、MCP ハンドラが `direct_execute_forbidden` で拒否する（加えて token 検証でも拒否される）。
 
@@ -180,7 +179,7 @@ MCP 仕様（SEP-1624 の整理）では `CallToolResult.content` と `structure
 - 上流／事前バリデーションの warning
 - ユーザーの最終確認が必要であること
 
-これにより、LLM が `structuredContent` をまったく見られないクライアント（Cursor / Windsurf 系）でも、ユーザー確認の必要性と概要を理解した上で対話を継続できる。
+これにより、LLM に `structuredContent` が渡らないクライアントでも、ユーザー確認の必要性と概要を理解した上で対話を継続できる。
 
 #### 旧 `BITBANK_TRUST_HOST_APPROVAL=1` モード（撤去済み・復活しない）
 

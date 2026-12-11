@@ -8,7 +8,6 @@ description: |
   「今朝の BTC をサッと教えて」のような、朝にざっと様子を知りたい発話で使う。
   通貨ペアはユーザーの指定に従い、指定がなければ BTC/JPY。
 metadata:
-  author: bitbank-aiforge
   version: "1.0"
 ---
 

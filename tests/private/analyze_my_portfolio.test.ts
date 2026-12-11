@@ -3885,7 +3885,7 @@ describe('analyze_my_portfolio — 復元数量 vs 実残高の不変条件', ()
 		expect(result.summary).toContain('ETH は復元数量が実残高と乖離しているため合計評価損益に含めていません');
 	});
 
-	/** #89: 販売所の買い（API に現れない取得）0.00041693 BTC が欠けた口座。売り 2 回のクランプ（吸収 0.0004）で乖離が許容誤差未満に圧縮されず、false として検出されること。 */
+	/** #89: 販売所の買い（API に現れない取得）0.00205 BTC が欠けた口座。売り 2 回のクランプ（吸収 0.002）で乖離が許容誤差未満に圧縮されず、false として検出されること。 */
 	describe('#89: 売りのクランプが取得漏れを吸収して不変条件を素通りする回帰', () => {
 		const btcTrades = {
 			trades: [
@@ -3895,21 +3895,21 @@ describe('analyze_my_portfolio — 復元数量 vs 実残高の不変条件', ()
 					order_id: 1,
 					side: 'buy',
 					type: 'limit',
-					amount: '0.0003',
+					amount: '0.001',
 					price: '10000000',
 					maker_taker: 'maker',
 					fee_amount_base: '0',
 					fee_amount_quote: '0',
 					executed_at: 1710000000000,
 				},
-				// リプレイ上の保有 0.0003 を超える売り → クランプ発火（吸収 0.0003）
+				// リプレイ上の保有 0.001 を超える売り → クランプ発火（吸収 0.001）
 				{
 					trade_id: 2,
 					pair: 'btc_jpy',
 					order_id: 2,
 					side: 'sell',
 					type: 'limit',
-					amount: '0.0006',
+					amount: '0.002',
 					price: '10000000',
 					maker_taker: 'maker',
 					fee_amount_base: '0',
@@ -3922,21 +3922,21 @@ describe('analyze_my_portfolio — 復元数量 vs 実残高の不変条件', ()
 					order_id: 3,
 					side: 'buy',
 					type: 'limit',
-					amount: '0.0014',
+					amount: '0.004',
 					price: '10000000',
 					maker_taker: 'maker',
 					fee_amount_base: '0',
 					fee_amount_quote: '0',
 					executed_at: 1710000200000,
 				},
-				// リプレイ上の保有 0.0014 を超える売り → クランプ発火（吸収 0.0001）
+				// リプレイ上の保有 0.004 を超える売り → クランプ発火（吸収 0.001）
 				{
 					trade_id: 4,
 					pair: 'btc_jpy',
 					order_id: 4,
 					side: 'sell',
 					type: 'limit',
-					amount: '0.0015',
+					amount: '0.005',
 					price: '10000000',
 					maker_taker: 'maker',
 					fee_amount_base: '0',
@@ -3949,7 +3949,7 @@ describe('analyze_my_portfolio — 復元数量 vs 実残高の不変条件', ()
 					order_id: 5,
 					side: 'buy',
 					type: 'limit',
-					amount: '0.1073',
+					amount: '0.1',
 					price: '10000000',
 					maker_taker: 'maker',
 					fee_amount_base: '0',
@@ -3959,7 +3959,7 @@ describe('analyze_my_portfolio — 復元数量 vs 実残高の不変条件', ()
 			],
 		};
 
-		/** 実残高 = 代数和 0.1069（可視の履歴が積み上げる量）+ 欠落 0.00041693（販売所の買い） */
+		/** 実残高 = 代数和 0.098（可視の履歴が積み上げる量）+ 欠落 0.00205（販売所の買い） */
 		function btcOnlyAssets(onhand: string) {
 			return {
 				assets: [
@@ -3969,8 +3969,8 @@ describe('analyze_my_portfolio — 復元数量 vs 実残高の不変条件', ()
 			};
 		}
 
-		it('乖離が 0.00041693 として現れ cost_basis_reliable=false になる（旧実装なら圧縮されて true だった）', async () => {
-			setupFetchMock({ assets: btcOnlyAssets('0.10731693'), trades: btcTrades, ...emptyDw });
+		it('乖離が 0.00205 として現れ cost_basis_reliable=false になる（旧実装なら圧縮されて true だった）', async () => {
+			setupFetchMock({ assets: btcOnlyAssets('0.10005'), trades: btcTrades, ...emptyDw });
 
 			const { default: handler } = await import('../../src/handlers/analyzeMyPortfolioHandler.js');
 			const result = await handler({
@@ -3981,19 +3981,19 @@ describe('analyze_my_portfolio — 復元数量 vs 実残高の不変条件', ()
 
 			assertOk(result);
 			const btc = holdingOf(result.data.holdings, 'btc');
-			expect(btc.reconstructed_qty).toBeCloseTo(0.1069, 9);
-			// 許容誤差 max(5e-8, 0.10731693 * 0.1%) ≈ 0.00010731693
-			expect(btc.qty_invariant_tolerance).toBeCloseTo(0.00010731693, 9);
-			// 乖離 0.00041693 > 許容誤差 → 検出される（本 issue の眼目）
+			expect(btc.reconstructed_qty).toBeCloseTo(0.098, 9);
+			// 許容誤差 max(5e-8, 0.10005 * 0.1%) ≈ 0.00010005
+			expect(btc.qty_invariant_tolerance).toBeCloseTo(0.00010005, 9);
+			// 乖離 0.00205 > 許容誤差 → 検出される（本 issue の眼目）
 			assertDefined(btc.reconstructed_qty, 'btc.reconstructed_qty');
-			expect(Number('0.10731693') - btc.reconstructed_qty).toBeCloseTo(0.00041693, 9);
+			expect(Number('0.10005') - btc.reconstructed_qty).toBeCloseTo(0.00205, 9);
 			expect(btc.cost_basis_reliable).toBe(false);
 			expect(btc.cost_basis_unavailable_reason).toBe('untracked_trade_suspected');
 			expect(btc.cost_basis).toBeUndefined();
 		});
 
-		it('クランプ発火（2 回・吸収 0.0004）を申告し、realized_pnl は原価側不変のクランプ前と一致する', async () => {
-			setupFetchMock({ assets: btcOnlyAssets('0.10731693'), trades: btcTrades, ...emptyDw });
+		it('クランプ発火（2 回・吸収 0.002）を申告し、realized_pnl は原価側不変のクランプ前と一致する', async () => {
+			setupFetchMock({ assets: btcOnlyAssets('0.10005'), trades: btcTrades, ...emptyDw });
 
 			const { default: handler } = await import('../../src/handlers/analyzeMyPortfolioHandler.js');
 			const result = await handler({
@@ -4005,9 +4005,9 @@ describe('analyze_my_portfolio — 復元数量 vs 実残高の不変条件', ()
 			assertOk(result);
 			const btc = holdingOf(result.data.holdings, 'btc');
 			expect(btc.qty_clamp_count).toBe(2);
-			expect(btc.qty_clamp_absorbed_qty).toBeCloseTo(0.0004, 9);
-			// 原価側の按分は変えていないので realized_pnl は 4,000（sell1: 6,000-3,000 / sell2: 15,000-14,000）のまま。
-			expect(btc.realized_pnl).toBe(4_000);
+			expect(btc.qty_clamp_absorbed_qty).toBeCloseTo(0.002, 9);
+			// 原価側の按分は変えていないので realized_pnl は 20,000（sell1: 20,000-10,000 / sell2: 50,000-40,000）のまま。
+			expect(btc.realized_pnl).toBe(20_000);
 			expect(
 				result.meta.warnings?.some((w: string) => w.includes('BTC（2件） は約定・入出庫から復元した保有を超える売却')),
 			).toBe(true);
@@ -4879,38 +4879,38 @@ describe('analyze_my_portfolio — 期初評価額が極小のときの増減率
 	});
 
 	it('3 期間すべてで change_pct / adjusted_change_pct が落ち、理由コードが付く', async () => {
-		// 期初 5,745 円 → 現在 1,552,826 円（差は当日の入金）。従来は +26929.2% が出ていた。
-		setupJpyDepositMock({ onhand: '1552826', amount: '1547081', confirmedAt: todayDepositAtMs });
+		// 期初 5,000 円 → 現在 1,505,000 円（差は当日の入金）。
+		setupJpyDepositMock({ onhand: '1505000', amount: '1500000', confirmedAt: todayDepositAtMs });
 
 		const result = await analyze();
 		assertOk(result);
 
 		for (const key of ['daily_performance', 'monthly_performance', 'yearly_performance'] as const) {
 			const p = requireDefined(result.data[key], key);
-			expect(p.start_value_jpy, key).toBe(5_745);
-			expect(p.change_jpy, key).toBe(1_547_081); // 金額は残す
+			expect(p.start_value_jpy, key).toBe(5_000);
+			expect(p.change_jpy, key).toBe(1_500_000); // 金額は残す
 			expect(p.change_pct, key).toBeUndefined();
 			expect(p.adjusted_change_pct, key).toBeUndefined();
 			expect(p.change_pct_unavailable_reason, key).toBe('start_value_negligible');
 		}
-		expect(JSON.stringify(result.data)).not.toContain('26929');
+		expect(JSON.stringify(result.data)).not.toContain('30000');
 	});
 
 	it('summary は金額と「なぜ率が出ないか」を出す（率が消えた理由を読み手が判別できる）', async () => {
-		setupJpyDepositMock({ onhand: '1552826', amount: '1547081', confirmedAt: todayDepositAtMs });
+		setupJpyDepositMock({ onhand: '1505000', amount: '1500000', confirmedAt: todayDepositAtMs });
 
 		const result = await analyze();
 		assertOk(result);
 
-		expect(result.summary).toContain('増減: +1,547,081円');
+		expect(result.summary).toContain('増減: +1,500,000円');
 		// 3 期間すべてに理由行が出る（行ごと省くと「率がゼロ」と区別できない）
 		expect(result.summary.match(/※ 増減率・入出金調整後増減率は非表示/g)).toHaveLength(3);
 		expect(result.summary).toContain('期初評価額が現在評価額の 1% 未満');
-		expect(result.summary).not.toContain('26929');
+		expect(result.summary).not.toContain('30000');
 	});
 
 	it('meta に抑止した期間と理由が出る（warning は content 先頭）', async () => {
-		setupJpyDepositMock({ onhand: '1552826', amount: '1547081', confirmedAt: todayDepositAtMs });
+		setupJpyDepositMock({ onhand: '1505000', amount: '1500000', confirmedAt: todayDepositAtMs });
 
 		const result = await analyze();
 		assertOk(result);
@@ -4941,7 +4941,7 @@ describe('analyze_my_portfolio — 期初評価額が極小のときの増減率
 
 	it('start_value_negligible では従来どおり増減額へ誘導する（#105 回帰: 分子は正しい）', async () => {
 		// 期初が本当に小さいだけで change_jpy は実際の増減。ここの誘導文を変えてはいけない。
-		setupJpyDepositMock({ onhand: '1552826', amount: '1547081', confirmedAt: todayDepositAtMs });
+		setupJpyDepositMock({ onhand: '1505000', amount: '1500000', confirmedAt: todayDepositAtMs });
 
 		const result = await analyze();
 		assertOk(result);
@@ -4999,7 +4999,7 @@ describe('analyze_my_portfolio — 期初の始値が解決できないときの
 			},
 		};
 		setupFetchMock({
-			assets: btcJpyAssets('0.1', '63314'),
+			assets: btcJpyAssets('0.1', '60000'),
 			trades: { trades: [] },
 			deposits: { deposits: [] },
 			withdrawals: { withdrawals: [] },
@@ -5028,12 +5028,12 @@ describe('analyze_my_portfolio — 期初の始値が解決できないときの
 		assertOk(result);
 
 		const daily = requireDefined(result.data.daily_performance, 'result.data.daily_performance');
-		expect(daily.start_value_jpy).toBe(63_314);
+		expect(daily.start_value_jpy).toBe(60_000);
 		expect(daily.change_pct).toBeUndefined();
 		expect(daily.adjusted_change_pct).toBeUndefined();
 		expect(daily.change_pct_unavailable_reason).toBe('start_boundary_unpriced');
 		expect(daily.unpriced_start_assets).toEqual(['btc']);
-		expect(JSON.stringify(result.data)).not.toMatch(/2394|26929/);
+		expect(JSON.stringify(result.data)).not.toMatch(/"change_pct":\s*\d{4,}/);
 	});
 
 	it('summary に理由と期初過小の申告が出る', async () => {
@@ -5106,7 +5106,7 @@ describe('analyze_my_portfolio — 期初の始値が解決できないときの
 		it('現在価格も引けない保有では過大と断定せず、向き不明として申告する（CodeRabbit 回帰）', async () => {
 			// 期初・現在の両端から落ちる資産では増減額のずれの向きが決まらないので、ここで「過大」と書かない。
 			setupFetchMock({
-				assets: btcJpyAssets('0.1', '63314'),
+				assets: btcJpyAssets('0.1', '60000'),
 				trades: { trades: [] },
 				deposits: { deposits: [] },
 				withdrawals: { withdrawals: [] },
@@ -5134,7 +5134,7 @@ describe('analyze_my_portfolio — 期初の始値が解決できないときの
 		it('3 期間すべて始値を解決できないとき 3 期間ともフラグが立つ', async () => {
 			// 足を丸ごと引けない構成でも効くこと（daily 固有ではなく buildPeriodPerformance 共通経路であること）の確認。
 			setupFetchMock({
-				assets: btcJpyAssets('0.1', '63314'),
+				assets: btcJpyAssets('0.1', '60000'),
 				trades: { trades: [] },
 				deposits: { deposits: [] },
 				withdrawals: { withdrawals: [] },
@@ -5212,10 +5212,10 @@ describe('analyze_my_portfolio — 現在価格が解決できないときの増
 		};
 	}
 
-	/** BTC 0.1 + ETH 1.0 + JPY 63,314。tickers だけを差し替えて現在側の欠損を作る */
+	/** BTC 0.1 + ETH 1.0 + JPY 60,000。tickers だけを差し替えて現在側の欠損を作る */
 	function setupMock(tickers?: unknown) {
 		setupFetchMock({
-			assets: { assets: [cryptoAsset('btc', '0.1'), cryptoAsset('eth', '1'), jpyAsset('63314')] },
+			assets: { assets: [cryptoAsset('btc', '0.1'), cryptoAsset('eth', '1'), jpyAsset('60000')] },
 			trades: { trades: [buyTrade(1, 'btc_jpy', '0.1', '10000000'), buyTrade(2, 'eth_jpy', '1', '300000')] },
 			deposits: { deposits: [] },
 			withdrawals: { withdrawals: [] },
@@ -5248,7 +5248,7 @@ describe('analyze_my_portfolio — 現在価格が解決できないときの増
 		assertOk(result);
 
 		assertDefined(result.data.daily_performance, 'result.data.daily_performance');
-		expect(result.data.daily_performance.current_value_jpy).toBe(63_314);
+		expect(result.data.daily_performance.current_value_jpy).toBe(60_000);
 		for (const key of ['daily_performance', 'monthly_performance', 'yearly_performance'] as const) {
 			const p = requireDefined(result.data[key], key);
 			expect(p.change_pct, key).toBeUndefined();
@@ -5374,7 +5374,7 @@ describe('analyze_my_portfolio — 現在価格が解決できないときの増
 	it('期初側の欠損と同時成立: start_boundary_unpriced が優先され向きは確定しない', async () => {
 		// 足も ticker も引けない ＝ 両端から落ちる。#105 の向き不明分岐がそのまま効く。
 		setupFetchMock({
-			assets: { assets: [cryptoAsset('btc', '0.1'), jpyAsset('63314')] },
+			assets: { assets: [cryptoAsset('btc', '0.1'), jpyAsset('60000')] },
 			trades: { trades: [buyTrade(1, 'btc_jpy', '0.1', '10000000')] },
 			deposits: { deposits: [] },
 			withdrawals: { withdrawals: [] },

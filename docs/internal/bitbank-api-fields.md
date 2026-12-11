@@ -1,9 +1,9 @@
-# bitbank Private REST API フィールド一覧（社内一次ソース）
+# bitbank Private REST API フィールド一覧
 
 bitbank REST API（主に Private `/v1/user/*`、手数料率源の public `/v1/spot/pairs` を含む）
 レスポンスの実フィールドを、**公式 docs を ground truth** として逐語ミラーし、コード（Raw 型・
 Zod スキーマ・フィクスチャ）との P4「外部 API 契約整合」照合をネット無し・要約無し・確定判定で
-回せるようにする社内一次ソース。
+回せるようにする。
 
 ## なぜこの doc が必要か
 
@@ -814,5 +814,3 @@ API レスポンスの受け口である本ルールと混ぜない。ただし*
 - フィクスチャ: `tests/fixtures/private-api.ts`
 - 手数料カテゴリ（A/B 見積り=`lib/fees.ts`, C=パススルー）: `.claude/rules/fees.md`
 - 機密情報ポリシー: `.claude/rules/sensitive-data.md`
-</content>
-</invoke>

@@ -10,7 +10,6 @@ description: |
   RSI や MACD などの指標そのものを詳しく知りたい発話は indicator-analysis を使う。
   通貨ペアはユーザーの指定に従い、指定がなければ BTC/JPY。
 metadata:
-  author: bitbank-aiforge
   version: "1.0"
 ---
 
