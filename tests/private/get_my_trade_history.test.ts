@@ -126,12 +126,12 @@ describe('get_my_trade_history', () => {
 						order_id: 9001,
 						side: 'buy',
 						type: 'market',
-						amount: '455.6869',
-						price: '25.829',
+						amount: '400',
+						price: '25.72',
 						maker_taker: 'taker',
 						fee_amount_base: '0',
-						fee_amount_quote: '14.1239',
-						fee_occurred_amount_quote: '14.1239',
+						fee_amount_quote: '12.3456',
+						fee_occurred_amount_quote: '12.3456',
 						executed_at: 1710000100000,
 					},
 				],
@@ -143,7 +143,7 @@ describe('get_my_trade_history', () => {
 
 		assertOk(result);
 		const line = result.summary.split('\n').find((l) => l.includes('trade: 901'));
-		expect(line).toMatch(/ 手数料: 14\.1239円$/);
+		expect(line).toMatch(/ 手数料: 12\.3456円$/);
 	});
 
 	// 実 API の現物の手数料は売買とも quote 建てで、base 建ては現状返らない。防御的な分岐の確認（issue 457）。

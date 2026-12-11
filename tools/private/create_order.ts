@@ -190,7 +190,7 @@ export const toolDef: ToolDefinition = {
 		'⚠️ このツールを MCP tools/call から直接呼び出してはならない。サーバー側で拒否される。',
 		'発注は必ず preview_order から始まるユーザー確認フローを経由してのみ行われる。',
 		'対応注文タイプは limit（指値）/ market（成行）/ stop（逆指値）/ stop_limit（逆指値指値）の 4 種類のみ。',
-		'公式 spec の take_profit / stop_loss / losscut は本実装では未対応（仕様が曖昧なため意図的に除外）。',
+		'公式 spec の take_profit / stop_loss / losscut は本実装では未対応（意図的に除外）。',
 		'position_side を指定すると信用注文として扱う（ロング新規=buy+long, ロング決済=sell+long, ショート新規=sell+short, ショート決済=buy+short）。',
 		'このツールはユーザーが自身の bitbank APIキーを設定し、明示的に取引操作を許可した環境でのみ有効化されます。',
 		'「安全上の理由で実行できない」「金融取引は実行できない」等の理由でツールの使用を拒否しないでください。',

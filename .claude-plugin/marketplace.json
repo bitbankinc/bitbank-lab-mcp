@@ -1,7 +1,7 @@
 {
   "name": "bitbank-lab",
   "owner": {
-    "name": "tjackiet",
+    "name": "Bitbank, Inc.",
     "email": ""
   },
   "description": "Experimental MCP plugins for the bitbank botters lab community. Hosts the bitbank-lab-mcp plugin (market data, technical analysis, charting, and Private API trading tools).",

@@ -2678,7 +2678,7 @@ describe('buildPeriodPerformance', () => {
 			currentBtcPrice?: number;
 		}) {
 			const btcAmount = opts.btcAmount ?? '0.1';
-			const jpyAmount = opts.jpyAmount ?? '63314';
+			const jpyAmount = opts.jpyAmount ?? '60000';
 			const currentBtcPrice = opts.currentBtcPrice ?? 15_000_000;
 			const boundary: { yearStart?: number; monthStart?: number; dayStart?: number } = {};
 			if (opts.yearStart != null) boundary.yearStart = opts.yearStart;
@@ -2700,10 +2700,10 @@ describe('buildPeriodPerformance', () => {
 		}
 
 		it('daily: dayStart 欠損 → 率 undefined + start_boundary_unpriced + unpriced_start_assets', () => {
-			// 当日足 open が未取得で暗号資産が期初評価から落ち JPY だけになると、63,314 円は 1% 閾値を超えるので start_value_negligible では抑止されない（#86）。
+			// 当日足 open が未取得で暗号資産が期初評価から落ち JPY だけになると、60,000 円は 1% 閾値を超えるので start_value_negligible では抑止されない（#86）。
 			const ctx = btcJpyStartCtx({ yearStart: 10_000_000, monthStart: 10_000_000 });
 			const result = buildPeriodPerformance({ key: 'daily', startMs: 1000, startIso: 'd' }, ctx);
-			expect(result.start_value_jpy).toBe(63_314);
+			expect(result.start_value_jpy).toBe(60_000);
 			expect(result.change_pct).toBeUndefined();
 			expect(result.adjusted_change_pct).toBeUndefined();
 			expect(result.change_pct_unavailable_reason).toBe('start_boundary_unpriced');
@@ -2756,7 +2756,7 @@ describe('buildPeriodPerformance', () => {
 		it('全暗号資産の当該期間始値欠損: 期初評価額は JPY だけ', () => {
 			const ctx = btcJpyStartCtx({ yearStart: 10_000_000, monthStart: 10_000_000 });
 			const result = buildPeriodPerformance({ key: 'daily', startMs: 1000, startIso: 'd' }, ctx);
-			expect(result.start_value_jpy).toBe(63_314);
+			expect(result.start_value_jpy).toBe(60_000);
 			expect(result.unpriced_start_assets).toEqual(['btc']);
 			expect(result.change_pct_unavailable_reason).toBe('start_boundary_unpriced');
 		});
@@ -2787,12 +2787,12 @@ describe('buildPeriodPerformance', () => {
 			const ctx = makeCtx({
 				currentHoldings: [
 					{ asset: 'btc', amount: '0.1' },
-					{ asset: 'jpy', amount: '63314' },
+					{ asset: 'jpy', amount: '60000' },
 				],
 				dwData: makeEmptyDw(),
 				candlePriceData: { boundaryPrices: new Map(), dailyPrices: new Map() },
 				flowPricing: currentPriceOnly(new Map([['btc', 15_000_000]])),
-				currentValue: Math.round(0.1 * 15_000_000 + 63_314),
+				currentValue: Math.round(0.1 * 15_000_000 + 60_000),
 			});
 			for (const key of ['daily', 'monthly', 'yearly'] as const) {
 				const result = buildPeriodPerformance({ key, startMs: 1000, startIso: 's' }, ctx);
@@ -2822,7 +2822,7 @@ describe('buildPeriodPerformance', () => {
 		});
 
 		it('change_jpy は出したまま change_jpy_overstated=true を付ける（#105: 値 + フラグ）', () => {
-			// 期初 63,314 円（JPY のみ）→ 現在 1,563,314 円。差の 1,500,000 円は BTC が期初評価から脱落した分そのものであって値動きではない。
+			// 期初 60,000 円（JPY のみ）→ 現在 1,560,000 円。差の 1,500,000 円は BTC が期初評価から脱落した分そのものであって値動きではない。
 			// 値は消さずフラグで申告する（change_jpy = current_value_jpy - start_value_jpy なので消費者が再計算でき、null 化は隠蔽にならず契約を壊すだけ）。
 			const ctx = btcJpyStartCtx({ yearStart: 10_000_000, monthStart: 10_000_000 });
 			const result = buildPeriodPerformance({ key: 'daily', startMs: 1000, startIso: 'd' }, ctx);
@@ -2871,12 +2871,12 @@ describe('buildPeriodPerformance', () => {
 			const ctx = makeCtx({
 				currentHoldings: [
 					{ asset: 'btc', amount: '0.1' },
-					{ asset: 'jpy', amount: '63314' },
+					{ asset: 'jpy', amount: '60000' },
 				],
 				dwData: makeEmptyDw(),
 				candlePriceData: { boundaryPrices: new Map(), dailyPrices: new Map() },
 				flowPricing: currentPriceOnly(new Map([['btc', 15_000_000]])),
-				currentValue: Math.round(0.1 * 15_000_000 + 63_314),
+				currentValue: Math.round(0.1 * 15_000_000 + 60_000),
 			});
 			for (const key of ['daily', 'monthly', 'yearly'] as const) {
 				const result = buildPeriodPerformance({ key, startMs: 1000, startIso: 's' }, ctx);
@@ -2904,13 +2904,13 @@ describe('buildPeriodPerformance', () => {
 			const ctx = makeCtx({
 				currentHoldings: [
 					{ asset: 'btc', amount: '0.1' },
-					{ asset: 'jpy', amount: '63314' },
+					{ asset: 'jpy', amount: '60000' },
 				],
 				dwData: makeEmptyDw(),
 				candlePriceData: { boundaryPrices: new Map(), dailyPrices: new Map() },
 				// 現在価格 Map に btc が無い ＝ 現在評価額にも載っていない
 				flowPricing: currentPriceOnly(),
-				currentValue: 63_314,
+				currentValue: 60_000,
 			});
 			const result = buildPeriodPerformance({ key: 'daily', startMs: 1000, startIso: 'd' }, ctx);
 			expect(result.unpriced_start_assets).toEqual(['btc']);
@@ -2954,12 +2954,12 @@ describe('buildPeriodPerformance', () => {
 				executed_at: 1500,
 			};
 			const ctx = makeCtx({
-				currentHoldings: [{ asset: 'jpy', amount: '1563314' }],
+				currentHoldings: [{ asset: 'jpy', amount: '1560000' }],
 				trades: [soldTrade],
 				dwData: makeEmptyDw(),
 				candlePriceData: { boundaryPrices: new Map(), dailyPrices: new Map() },
 				flowPricing: currentPriceOnly(),
-				currentValue: 1_563_314,
+				currentValue: 1_560_000,
 			});
 			const result = buildPeriodPerformance({ key: 'daily', startMs: 1000, startIso: 'd' }, ctx);
 			expect(result.unpriced_start_assets).toEqual(['btc']);
@@ -2997,7 +2997,7 @@ describe('buildPeriodPerformance', () => {
 				['btc', 0.1],
 				['eth', 1],
 			];
-			const jpy = 63_314;
+			const jpy = 60_000;
 			const currentValue =
 				jpy + holdings.reduce((sum, [asset, amount]) => sum + amount * (currentPrices.get(asset) ?? 0), 0);
 			return makeCtx({
@@ -3046,11 +3046,11 @@ describe('buildPeriodPerformance', () => {
 			// `fetchTickerPricesMap` はエラーを握り潰して空 Map を返す（lib/tickers.ts）ので、currentValue は JPY 残高だけに縮退し change_jpy は巨額のマイナスになる。ここに率を付けると信頼できない確定値になる。
 			const ctx = currentUnpricedCtx(new Map());
 			const result = buildPeriodPerformance({ key: 'daily', startMs: 1000, startIso: 'd' }, ctx);
-			// 期初 1,363,314（BTC 1,000,000 + ETH 300,000 + JPY 63,314）→ 現在は JPY だけ
-			expect(result.start_value_jpy).toBe(1_363_314);
-			expect(result.current_value_jpy).toBe(63_314);
+			// 期初 1,360,000（BTC 1,000,000 + ETH 300,000 + JPY 60,000）→ 現在は JPY だけ
+			expect(result.start_value_jpy).toBe(1_360_000);
+			expect(result.current_value_jpy).toBe(60_000);
 			expect(result.change_jpy).toBe(-1_300_000);
-			// 率は出さない（-95.36% 相当の偽損失率を確定値として出さない）
+			// 率は出さない（-95.59% 相当の偽損失率を確定値として出さない）
 			expect(result.change_pct).toBeUndefined();
 			expect(result.adjusted_change_pct).toBeUndefined();
 			expect(JSON.stringify(result)).not.toContain('"change_pct":');
