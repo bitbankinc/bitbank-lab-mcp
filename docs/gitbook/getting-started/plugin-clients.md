@@ -8,8 +8,6 @@ description: Claude Code / Cursor / Codex / Gemini CLI に Plugin として導�
 
 ## クライアントごとの API キーの渡し方
 
-**API キー入力 UI を備えているのは Claude Code と Gemini CLI のみ** です。Cursor / Codex はシェル環境変数で API キーを渡します。
-
 | クライアント | manifest | API キーの渡し方 |
 | --- | --- | --- |
 | Claude Code | `plugins/bitbank-lab-mcp/.claude-plugin/plugin.json` | ✅ **GUI で入力**: `/plugin install` 直後に `userConfig` UI が表示され、OS キーチェーンに保管 |

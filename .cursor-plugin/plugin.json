@@ -4,7 +4,7 @@
   "version": "0.8.2",
   "description": "Experimental MCP server for bitbank — botters lab community edition. Market data, technical analysis, charting, and Private API trading tools.",
   "author": {
-    "name": "tjackiet"
+    "name": "Bitbank, Inc."
   },
   "homepage": "https://github.com/bitbankinc/bitbank-lab-mcp",
   "repository": "https://github.com/bitbankinc/bitbank-lab-mcp",

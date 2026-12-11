@@ -1244,7 +1244,7 @@ export const PreviewOrderInputSchema = z
 		side: z.enum(['buy', 'sell']).describe('売買方向'),
 		type: SpotOrderTypeEnum.describe(
 			'注文タイプ（limit / market / stop / stop_limit）。' +
-				'※ take_profit / stop_loss / losscut は本実装では未対応（公式 docs の動作仕様が曖昧なため意図的に除外）。',
+				'※ take_profit / stop_loss / losscut は本実装では未対応（意図的に除外）。',
 		),
 		post_only: z.boolean().optional().describe('Post Only（limit のみ有効。Maker 手数料を確保）'),
 		trigger_price: OrderDecimalStringSchema.optional().describe(
@@ -1318,7 +1318,7 @@ export const CreateOrderInputSchema = z
 		side: z.enum(['buy', 'sell']).describe('売買方向'),
 		type: SpotOrderTypeEnum.describe(
 			'注文タイプ（limit / market / stop / stop_limit）。' +
-				'※ take_profit / stop_loss / losscut は本実装では未対応（公式 docs の動作仕様が曖昧なため意図的に除外）。',
+				'※ take_profit / stop_loss / losscut は本実装では未対応（意図的に除外）。',
 		),
 		post_only: z.boolean().optional().describe('Post Only（limit のみ有効。Maker 手数料を確保）'),
 		trigger_price: OrderDecimalStringSchema.optional().describe(

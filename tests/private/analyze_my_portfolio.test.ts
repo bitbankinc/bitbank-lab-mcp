@@ -4999,7 +4999,7 @@ describe('analyze_my_portfolio — 期初の始値が解決できないときの
 			},
 		};
 		setupFetchMock({
-			assets: btcJpyAssets('0.1', '63314'),
+			assets: btcJpyAssets('0.1', '60000'),
 			trades: { trades: [] },
 			deposits: { deposits: [] },
 			withdrawals: { withdrawals: [] },
@@ -5028,12 +5028,12 @@ describe('analyze_my_portfolio — 期初の始値が解決できないときの
 		assertOk(result);
 
 		const daily = requireDefined(result.data.daily_performance, 'result.data.daily_performance');
-		expect(daily.start_value_jpy).toBe(63_314);
+		expect(daily.start_value_jpy).toBe(60_000);
 		expect(daily.change_pct).toBeUndefined();
 		expect(daily.adjusted_change_pct).toBeUndefined();
 		expect(daily.change_pct_unavailable_reason).toBe('start_boundary_unpriced');
 		expect(daily.unpriced_start_assets).toEqual(['btc']);
-		expect(JSON.stringify(result.data)).not.toContain('2394');
+		expect(JSON.stringify(result.data)).not.toMatch(/"change_pct":\s*\d{4,}/);
 	});
 
 	it('summary に理由と期初過小の申告が出る', async () => {
@@ -5106,7 +5106,7 @@ describe('analyze_my_portfolio — 期初の始値が解決できないときの
 		it('現在価格も引けない保有では過大と断定せず、向き不明として申告する（CodeRabbit 回帰）', async () => {
 			// 期初・現在の両端から落ちる資産では増減額のずれの向きが決まらないので、ここで「過大」と書かない。
 			setupFetchMock({
-				assets: btcJpyAssets('0.1', '63314'),
+				assets: btcJpyAssets('0.1', '60000'),
 				trades: { trades: [] },
 				deposits: { deposits: [] },
 				withdrawals: { withdrawals: [] },
@@ -5134,7 +5134,7 @@ describe('analyze_my_portfolio — 期初の始値が解決できないときの
 		it('3 期間すべて始値を解決できないとき 3 期間ともフラグが立つ', async () => {
 			// 足を丸ごと引けない構成でも効くこと（daily 固有ではなく buildPeriodPerformance 共通経路であること）の確認。
 			setupFetchMock({
-				assets: btcJpyAssets('0.1', '63314'),
+				assets: btcJpyAssets('0.1', '60000'),
 				trades: { trades: [] },
 				deposits: { deposits: [] },
 				withdrawals: { withdrawals: [] },
@@ -5212,10 +5212,10 @@ describe('analyze_my_portfolio — 現在価格が解決できないときの増
 		};
 	}
 
-	/** BTC 0.1 + ETH 1.0 + JPY 63,314。tickers だけを差し替えて現在側の欠損を作る */
+	/** BTC 0.1 + ETH 1.0 + JPY 60,000。tickers だけを差し替えて現在側の欠損を作る */
 	function setupMock(tickers?: unknown) {
 		setupFetchMock({
-			assets: { assets: [cryptoAsset('btc', '0.1'), cryptoAsset('eth', '1'), jpyAsset('63314')] },
+			assets: { assets: [cryptoAsset('btc', '0.1'), cryptoAsset('eth', '1'), jpyAsset('60000')] },
 			trades: { trades: [buyTrade(1, 'btc_jpy', '0.1', '10000000'), buyTrade(2, 'eth_jpy', '1', '300000')] },
 			deposits: { deposits: [] },
 			withdrawals: { withdrawals: [] },
@@ -5248,7 +5248,7 @@ describe('analyze_my_portfolio — 現在価格が解決できないときの増
 		assertOk(result);
 
 		assertDefined(result.data.daily_performance, 'result.data.daily_performance');
-		expect(result.data.daily_performance.current_value_jpy).toBe(63_314);
+		expect(result.data.daily_performance.current_value_jpy).toBe(60_000);
 		for (const key of ['daily_performance', 'monthly_performance', 'yearly_performance'] as const) {
 			const p = requireDefined(result.data[key], key);
 			expect(p.change_pct, key).toBeUndefined();
@@ -5374,7 +5374,7 @@ describe('analyze_my_portfolio — 現在価格が解決できないときの増
 	it('期初側の欠損と同時成立: start_boundary_unpriced が優先され向きは確定しない', async () => {
 		// 足も ticker も引けない ＝ 両端から落ちる。#105 の向き不明分岐がそのまま効く。
 		setupFetchMock({
-			assets: { assets: [cryptoAsset('btc', '0.1'), jpyAsset('63314')] },
+			assets: { assets: [cryptoAsset('btc', '0.1'), jpyAsset('60000')] },
 			trades: { trades: [buyTrade(1, 'btc_jpy', '0.1', '10000000')] },
 			deposits: { deposits: [] },
 			withdrawals: { withdrawals: [] },
