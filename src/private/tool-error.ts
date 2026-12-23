@@ -10,11 +10,15 @@ export interface FailPrivateToolErrorOptions {
 	outcomeUnknownHint?: string;
 }
 
+// bitbank のタイムアウト（10005）と、理由を示さないシステムエラー。受理の有無を判断できない。
+const OUTCOME_UNKNOWN_CODES = new Set([10001, 10003, 10005, 70001, 70002, 70003, 70012]);
+
 // 5xx・タイムアウト・切断・読めない応答では、bitbank が要求を処理し終えていることがある。
 function isOutcomeUnknown(err: unknown): boolean {
 	if (!(err instanceof PrivateApiError)) return true;
-	if (err.errorType !== 'upstream_error' || err.bitbankCode != null) return false;
-	return err.statusCode == null || err.statusCode >= 500;
+	if (err.errorType !== 'upstream_error') return false;
+	if (err.bitbankCode != null) return OUTCOME_UNKNOWN_CODES.has(err.bitbankCode);
+	return err.statusCode == null || err.statusCode < 300 || err.statusCode >= 500;
 }
 
 export function failPrivateToolError(

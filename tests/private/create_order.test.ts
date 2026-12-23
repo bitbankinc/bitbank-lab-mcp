@@ -473,6 +473,11 @@ describe('create_order — 発注の結果が分からないときの案内', ()
 		['切断', () => Promise.reject(new TypeError('fetch failed'))],
 		['JSON ではない応答', async () => new Response('<html>', { status: 200 })],
 		['受理されたが、注文の形ではない応答', reply(200, { success: 1, data: { order_id: 1 } })],
+		['成否もエラーコードも無い応答', reply(200, {})],
+		['bitbank 側のタイムアウト（10005）', reply(200, { success: 0, data: { code: 10005 } })],
+		['bitbank 側のタイムアウト（HTTP 400 と 10005）', reply(400, { success: 0, data: { code: 10005 } })],
+		['システムエラー（10001）', reply(200, { success: 0, data: { code: 10001 } })],
+		['システムエラー（70001）', reply(200, { success: 0, data: { code: 70001 } })],
 	])('%s では、確かめるまで出し直さないよう案内する', async (_label, orderApi) => {
 		const result = await placeOrder(orderApi);
 		expect(result.meta.errorType).toBe('upstream_error');
@@ -490,6 +495,8 @@ describe('create_order — 発注の結果が分からないときの案内', ()
 		['HTTP 429', reply(429, {})],
 		['レート制限（10009）', reply(200, { success: 0, data: { code: 10009 } })],
 		['メンテナンス（10007）', reply(200, { success: 0, data: { code: 10007 } })],
+		['過負荷（10008）', reply(200, { success: 0, data: { code: 10008 } })],
+		['取引停止（70004）', reply(200, { success: 0, data: { code: 70004 } })],
 		['認証エラー', reply(401, {})],
 		['未知のエラーコード', reply(400, { success: 0, data: { code: 99999 } })],
 	])('bitbank が断った %s では案内しない', async (_label, orderApi) => {
