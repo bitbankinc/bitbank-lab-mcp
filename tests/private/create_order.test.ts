@@ -327,6 +327,24 @@ describe('create_order — エラーコード別ハンドリング', () => {
 		assertFail(result);
 		expect(result.summary).toContain('価格が下限を下回っています');
 	});
+
+	it('指値価格の乖離率超過エラー（70021）は、番号だけでなく理由を表示する', async () => {
+		const params = { pair: 'btc_jpy', amount: '0.001', side: 'buy', type: 'limit', price: '999999999' } as const;
+		const { confirmation_token, token_expires_at } = validToken(params);
+
+		setupFetchMockSequence([{ body: { success: 0, data: { code: 70021 } }, status: 400 }]);
+
+		const { default: createOrder } = await import('../../tools/private/create_order.js');
+		const result = await createOrder({ ...params, confirmation_token, token_expires_at });
+
+		assertFail(result);
+		expect(result.summary).toBe('Error: 指値注文の価格が乖離率を超過しています');
+		expect(result.meta.errorType).toBe('upstream_error');
+		const serialized = JSON.stringify(result);
+		expect(serialized).not.toContain('test_key');
+		expect(serialized).not.toContain('test_secret');
+		expect(serialized).not.toContain(confirmation_token);
+	});
 });
 
 describe('create_order — 非 PrivateApiError の generic catch', () => {

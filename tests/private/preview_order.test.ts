@@ -685,7 +685,7 @@ describe('preview_order', () => {
 		});
 	});
 
-	// /spot/pairs に照らした事前バリデーション（60003/60004/60005/60006/70004 の早期検出）
+	// /spot/pairs に照らした事前バリデーション（60003/60004/70004 等の早期検出）
 	describe('ペア仕様の事前バリデーション（/spot/pairs）', () => {
 		it('未対応ペアは pair エラーで弾く', async () => {
 			const { default: previewOrder } = await import('../../tools/private/preview_order.js');
