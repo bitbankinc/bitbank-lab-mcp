@@ -7,6 +7,17 @@
 
 ## [Unreleased]
 
+番号は fork（tjackiet/bitbank-lab-mcp）の PR。
+
+### Fixed
+
+- `create_order`：5xx・タイムアウト・切断などで発注の結果が分からないとき、注文が受理されている可能性があることと、出し直す前に注文一覧・約定履歴で確かめることを案内する。`errorType` は変えていない（#502）。
+- 確認ダイアログを経た発注・取消が失敗したとき、`Error: ` が 2 回付いていたのを直す（#502）。
+
+### Internal
+
+- 監査ログ（`trade_action`）の `confirmed` を、`createOrder()` の呼び出し元から渡せるようにする。既定は `true` で、今の記録は変わらない。確認トークンの検証は省かれない（#502）。
+
 ## [0.9.1] - 2026-12-11
 
 番号は fork（tjackiet/bitbank-lab-mcp）の PR。
