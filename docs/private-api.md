@@ -101,7 +101,7 @@ npx -y bitbank-lab-mcp
 | サイド別停止 | `stop_buy_order` / `stop_sell_order` | 70005 / 70006 |
 | 信用新規建て停止 | `stop_margin_long_order`（buy+long） / `stop_margin_short_order`（sell+short） | 70024 / 70025 |
 | 最小注文数量 | `amount < unit_amount` | 60004 |
-| 最大注文数量 | `amount > limit_max_amount`（limit / stop_limit）/ `market_max_amount`（market / stop） | 60003 |
+| 最大注文数量 | `amount > limit_max_amount`（limit / stop_limit）/ `market_max_amount`（market / stop） | 60003（成行買いは 60002 の場合もある） |
 | 数量精度 | `amount` の有効小数桁数 > `amount_digits` | 公式に記載なし |
 | 価格精度 | `price` / `trigger_price` の有効小数桁数 > `price_digits` | 公式に記載なし |
 
