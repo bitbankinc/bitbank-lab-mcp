@@ -20,6 +20,10 @@
 
 - 監査ログ（`trade_action`）の `confirmed` を、`createOrder()` の呼び出し元から渡せるようにする。既定は `true` で、今の記録は変わらない。確認トークンの検証は省かれない（#502）。
 
+### Security
+
+- `hono` を 4.13.17 から 4.13.27 に（`@modelcontextprotocol/sdk` 経由。AWS Lambda アダプターの `Host` ヘッダーの扱いの脆弱性、low）、`semver` を 7.8.5 から 7.8.6 に（`sharp` 経由。ReDoS の脆弱性、moderate）更新（#505）。
+
 ## [0.9.1] - 2026-12-11
 
 番号は fork（tjackiet/bitbank-lab-mcp）の PR。
