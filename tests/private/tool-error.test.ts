@@ -10,11 +10,11 @@ const FALLBACK = 'フォールバック文言（内部詳細なし）';
 
 describe('failPrivateToolError', () => {
 	it('PrivateApiError は分類済み message と errorType を素通しする', () => {
-		const err = new PrivateApiError('数量が最低取引量を下回っています', 'validation_error', 400, 60003);
+		const err = new PrivateApiError('注文数量が最大数量を超えています', 'validation_error', 400, 60003);
 		const result = failPrivateToolError(err, FALLBACK);
 
 		assertFail(result);
-		expect(result.summary).toBe('Error: 数量が最低取引量を下回っています');
+		expect(result.summary).toBe('Error: 注文数量が最大数量を超えています');
 		expect(result.meta.errorType).toBe('validation_error');
 	});
 
