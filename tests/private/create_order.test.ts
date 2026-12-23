@@ -340,6 +340,10 @@ describe('create_order — エラーコード別ハンドリング', () => {
 		assertFail(result);
 		expect(result.summary).toBe('Error: 指値注文の価格が乖離率を超過しています');
 		expect(result.meta.errorType).toBe('upstream_error');
+		const serialized = JSON.stringify(result);
+		expect(serialized).not.toContain('test_key');
+		expect(serialized).not.toContain('test_secret');
+		expect(serialized).not.toContain(confirmation_token);
 	});
 });
 
