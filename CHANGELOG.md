@@ -7,6 +7,8 @@
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-23
+
 番号は fork（tjackiet/bitbank-lab-mcp）の PR。
 
 ### Fixed
