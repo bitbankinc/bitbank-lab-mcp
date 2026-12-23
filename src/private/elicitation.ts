@@ -224,7 +224,9 @@ export async function withElicitedConfirmation(
 		}
 
 		const execResult = await opts.onConfirmed();
-		const text = execResult.ok ? execResult.summary : `Error: ${execResult.summary}`;
+		// fail() が作る summary には既に 'Error: ' が付いている。
+		const { ok, summary } = execResult;
+		const text = ok || summary.startsWith('Error: ') ? summary : `Error: ${summary}`;
 		// onConfirmed の Result に confirmation_token は含まれない想定だが、念のため同じ最終ガードを通す。
 		return {
 			content: [{ type: 'text', text }],

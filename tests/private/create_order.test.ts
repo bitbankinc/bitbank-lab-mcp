@@ -441,6 +441,118 @@ describe('create_order — handler (toolDef)', () => {
 	});
 });
 
+describe('create_order — 発注の結果が分からないときの案内', () => {
+	const UNKNOWN = '注文が受理されている可能性があります';
+
+	async function placeOrder(orderApi: () => Promise<Response>, extra: { position_side?: 'long' } = {}) {
+		globalThis.fetch = vi.fn(async (input: RequestInfo | URL) =>
+			String(input).includes('/spot/pairs')
+				? new Response(JSON.stringify(mockSpotPairsResponse()), { status: 200 })
+				: orderApi(),
+		) as unknown as typeof fetch;
+		const params = {
+			pair: 'btc_jpy',
+			amount: '0.001',
+			side: 'buy',
+			type: 'limit',
+			price: '14000000',
+			...extra,
+		} as const;
+		const { confirmation_token, token_expires_at } = validToken(params);
+		const { default: createOrder } = await import('../../tools/private/create_order.js');
+		const result = await createOrder({ ...params, confirmation_token, token_expires_at });
+		assertFail(result);
+		return result;
+	}
+
+	const reply = (status: number, body: unknown) => async () => new Response(JSON.stringify(body), { status });
+
+	it.each<[string, () => Promise<Response>]>([
+		['5xx', reply(503, {})],
+		['タイムアウト', () => Promise.reject(Object.assign(new Error('aborted'), { name: 'AbortError' }))],
+		['切断', () => Promise.reject(new TypeError('fetch failed'))],
+		['JSON ではない応答', async () => new Response('<html>', { status: 200 })],
+		['受理されたが、注文の形ではない応答', reply(200, { success: 1, data: { order_id: 1 } })],
+		['成否もエラーコードも無い応答', reply(200, {})],
+		['bitbank 側のタイムアウト（10005）', reply(200, { success: 0, data: { code: 10005 } })],
+		['bitbank 側のタイムアウト（HTTP 400 と 10005）', reply(400, { success: 0, data: { code: 10005 } })],
+		['システムエラー（10001）', reply(200, { success: 0, data: { code: 10001 } })],
+		['システムエラー（70001）', reply(200, { success: 0, data: { code: 70001 } })],
+	])('%s では、確かめるまで出し直さないよう案内する', async (_label, orderApi) => {
+		const result = await placeOrder(orderApi);
+		expect(result.meta.errorType).toBe('upstream_error');
+		expect(result.summary).toContain(UNKNOWN);
+		expect(result.summary).toContain('get_my_trade_history');
+	});
+
+	it('信用注文では、信用の約定履歴を案内する', async () => {
+		const result = await placeOrder(reply(503, {}), { position_side: 'long' });
+		expect(result.summary).toContain('get_margin_trade_history');
+	});
+
+	it.each<[string, () => Promise<Response>]>([
+		['残高不足', reply(200, { success: 0, data: { code: 60001 } })],
+		['HTTP 429', reply(429, {})],
+		['レート制限（10009）', reply(200, { success: 0, data: { code: 10009 } })],
+		['メンテナンス（10007）', reply(200, { success: 0, data: { code: 10007 } })],
+		['過負荷（10008）', reply(200, { success: 0, data: { code: 10008 } })],
+		['取引停止（70004）', reply(200, { success: 0, data: { code: 70004 } })],
+		['認証エラー', reply(401, {})],
+		['未知のエラーコード', reply(400, { success: 0, data: { code: 99999 } })],
+	])('bitbank が断った %s では案内しない', async (_label, orderApi) => {
+		expect((await placeOrder(orderApi)).summary).not.toContain(UNKNOWN);
+	});
+});
+
+describe('create_order — 監査ログの confirmed', () => {
+	afterEach(() => {
+		vi.doUnmock('../../lib/logger.js');
+	});
+
+	it.each<[string, [route?: 'direct-text', scope?: object, confirmed?: boolean], boolean]>([
+		['指定なし', [], true],
+		['false', ['direct-text', {}, false], false],
+	])('%s', async (_label, rest, expected) => {
+		vi.resetModules();
+		const logTradeAction = vi.fn();
+		vi.doMock('../../lib/logger.js', async (importOriginal) => ({
+			...(await importOriginal<object>()),
+			logTradeAction,
+		}));
+		setupFetchMockSequence([{ body: orderSuccessResponse() }]);
+		const params = { pair: 'btc_jpy', amount: '0.001', side: 'buy', type: 'limit', price: '14000000' } as const;
+		const { confirmation_token, token_expires_at } = validToken(params);
+		const { default: createOrder } = await import('../../tools/private/create_order.js');
+
+		assertOk(await createOrder({ ...params, confirmation_token, token_expires_at }, ...rest));
+
+		expect(logTradeAction).toHaveBeenCalledWith(expect.objectContaining({ type: 'create_order', confirmed: expected }));
+	});
+
+	it('confirmed が false でも、確認トークンの検証は省かない', async () => {
+		const orderApi = setupFetchMockSequence([{ body: orderSuccessResponse() }]);
+		const { default: createOrder } = await import('../../tools/private/create_order.js');
+		const result = await createOrder(
+			{
+				pair: 'btc_jpy',
+				amount: '0.001',
+				side: 'buy',
+				type: 'limit',
+				price: '14000000',
+				confirmation_token: 'invalid',
+				token_expires_at: Date.now() + 60_000,
+			},
+			'direct-text',
+			{},
+			false,
+		);
+
+		assertFail(result);
+		expect(result.meta.errorType).toBe('token_invalid');
+		expect(orderApi).not.toHaveBeenCalled();
+	});
+});
+
 describe('create_order — POST 自動リトライ無効化（二重発注防止）', () => {
 	// client.post は retries=0 を強制するので、5xx でも再送せず単発で失敗する（サーバー側で受理済みでも二重に飛ばない）。
 	it('5xx 時に注文 API（POST）は 1 回しか呼ばれない', async () => {

@@ -32,6 +32,8 @@ export default async function createOrder(
 	},
 	route: CreateOrderRoute = 'direct-text',
 	scope: { sessionId?: string } = {},
+	/** 監査ログに残す「人が確認したか」。確認を別の層に任せる呼び出し元だけが false を渡す（検証は省かれない）。 */
+	confirmed = true,
 ) {
 	const {
 		pair,
@@ -124,7 +126,7 @@ export default async function createOrder(
 			triggerPrice: trigger_price ?? null,
 			positionSide: position_side ?? null,
 			status: rawOrder.status,
-			confirmed: true,
+			confirmed,
 			route,
 		});
 
@@ -178,7 +180,13 @@ export default async function createOrder(
 		);
 	} catch (err) {
 		return CreateOrderOutputSchema.parse(
-			failPrivateToolError(err, '注文発注中に予期しないエラーが発生しました', { remapBitbankCode: true }),
+			failPrivateToolError(err, '注文発注中に予期しないエラーが発生しました', {
+				remapBitbankCode: true,
+				outcomeUnknownHint:
+					'注文が受理されている可能性があります。' +
+					`注文一覧（get_my_orders）と約定履歴（${position_side ? 'get_margin_trade_history' : 'get_my_trade_history'}）で` +
+					'確かめるまで、同じ注文を出し直さないでください',
+			}),
 		);
 	}
 }
