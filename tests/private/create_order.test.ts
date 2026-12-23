@@ -174,9 +174,9 @@ describe('create_order — エラーコード別ハンドリング', () => {
 		expect(result.summary).toContain('残高が不足');
 	});
 
-	it('数量下限エラー（60003）に適切なメッセージ', async () => {
+	it('数量上限超過エラー（60003）に適切なメッセージ', async () => {
 		// 事前再検証を通る amount で、bitbank 側が 60003 を返すケース（pair 仕様の変更などで事前検証をすり抜けうるので、API エラーの対応付けは要る）。
-		const params = { pair: 'btc_jpy', amount: '0.001', side: 'buy', type: 'limit', price: '14000000' };
+		const params = { pair: 'btc_jpy', amount: '1000', side: 'buy', type: 'limit', price: '14000000' };
 		const { confirmation_token, token_expires_at } = validToken(params);
 
 		setupFetchMockSequence([{ body: { success: 0, data: { code: 60003 } }, status: 400 }]);
@@ -191,7 +191,7 @@ describe('create_order — エラーコード別ハンドリング', () => {
 		});
 
 		assertFail(result);
-		expect(result.summary).toContain('最小数量');
+		expect(result.summary).toContain('最大数量を超えています');
 	});
 
 	it('同時注文上限エラー（60011）に適切なメッセージ', async () => {
@@ -309,8 +309,8 @@ describe('create_order — エラーコード別ハンドリング', () => {
 		expect(result.summary).toContain('REJECTED');
 	});
 
-	it('価格上限超過エラー（60006）に適切なメッセージ', async () => {
-		const params = { pair: 'btc_jpy', amount: '0.001', side: 'buy', type: 'limit', price: '999999999' };
+	it('価格下限割れエラー（60006）に適切なメッセージ', async () => {
+		const params = { pair: 'btc_jpy', amount: '0.001', side: 'buy', type: 'limit', price: '1' };
 		const { confirmation_token, token_expires_at } = validToken(params);
 
 		setupFetchMockSequence([{ body: { success: 0, data: { code: 60006 } }, status: 400 }]);
@@ -325,7 +325,7 @@ describe('create_order — エラーコード別ハンドリング', () => {
 		});
 
 		assertFail(result);
-		expect(result.summary).toContain('上限を超えています');
+		expect(result.summary).toContain('価格が下限を下回っています');
 	});
 });
 

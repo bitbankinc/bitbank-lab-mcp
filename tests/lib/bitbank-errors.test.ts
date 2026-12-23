@@ -56,14 +56,14 @@ describe('getBitbankErrorMessage — 現物・共通エラー', () => {
 		expect(getBitbankErrorMessage(60002)).toBe('成行買い注文の数量上限を超えています');
 	});
 
-	it('60003 / 60004: 数量範囲外', () => {
-		expect(getBitbankErrorMessage(60003)).toBe('注文数量が最小数量を下回っています');
-		expect(getBitbankErrorMessage(60004)).toBe('注文数量が最大数量を超えています');
+	it('60003 / 60004: 数量の上限超過 / 下限割れ', () => {
+		expect(getBitbankErrorMessage(60003)).toBe('注文数量が最大数量を超えています');
+		expect(getBitbankErrorMessage(60004)).toBe('注文数量が最小数量を下回っています');
 	});
 
-	it('60005 / 60006: 価格範囲外', () => {
-		expect(getBitbankErrorMessage(60005)).toBe('注文価格が下限を下回っています');
-		expect(getBitbankErrorMessage(60006)).toBe('注文価格が上限を超えています');
+	it('60005 / 60006: 価格の上限超過 / 下限割れ', () => {
+		expect(getBitbankErrorMessage(60005)).toBe('注文価格が上限を超えています');
+		expect(getBitbankErrorMessage(60006)).toBe('注文価格が下限を下回っています');
 	});
 
 	it('60011: 同時注文上限', () => {
@@ -78,16 +78,16 @@ describe('getBitbankErrorMessage — 現物・共通エラー', () => {
 });
 
 describe('getBitbankErrorMessage — 取引制限系', () => {
-	it('70004: 買い注文制限', () => {
-		expect(getBitbankErrorMessage(70004)).toBe('現在、買い注文が制限されています');
+	it('70004: 取引停止', () => {
+		expect(getBitbankErrorMessage(70004)).toBe('現在、取引が停止されています');
 	});
 
-	it('70005: 売り注文制限', () => {
-		expect(getBitbankErrorMessage(70005)).toBe('現在、売り注文が制限されています');
+	it('70005: 買い注文停止', () => {
+		expect(getBitbankErrorMessage(70005)).toBe('現在、買い注文が停止されています');
 	});
 
-	it('70006: 通貨ペアの取引制限', () => {
-		expect(getBitbankErrorMessage(70006)).toBe('現在、この通貨ペアの取引が制限されています');
+	it('70006: 売り注文停止', () => {
+		expect(getBitbankErrorMessage(70006)).toBe('現在、売り注文が停止されています');
 	});
 
 	it('70009: 成行注文制限', () => {
