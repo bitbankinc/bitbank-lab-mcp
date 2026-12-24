@@ -174,9 +174,9 @@ describe('create_order — エラーコード別ハンドリング', () => {
 		expect(result.summary).toContain('残高が不足');
 	});
 
-	it('数量下限エラー（60003）に適切なメッセージ', async () => {
+	it('数量上限超過エラー（60003）に適切なメッセージ', async () => {
 		// 事前再検証を通る amount で、bitbank 側が 60003 を返すケース（pair 仕様の変更などで事前検証をすり抜けうるので、API エラーの対応付けは要る）。
-		const params = { pair: 'btc_jpy', amount: '0.001', side: 'buy', type: 'limit', price: '14000000' };
+		const params = { pair: 'btc_jpy', amount: '1000', side: 'buy', type: 'limit', price: '14000000' };
 		const { confirmation_token, token_expires_at } = validToken(params);
 
 		setupFetchMockSequence([{ body: { success: 0, data: { code: 60003 } }, status: 400 }]);
@@ -191,7 +191,7 @@ describe('create_order — エラーコード別ハンドリング', () => {
 		});
 
 		assertFail(result);
-		expect(result.summary).toContain('最小数量');
+		expect(result.summary).toContain('最大数量を超えています');
 	});
 
 	it('同時注文上限エラー（60011）に適切なメッセージ', async () => {
@@ -309,8 +309,8 @@ describe('create_order — エラーコード別ハンドリング', () => {
 		expect(result.summary).toContain('REJECTED');
 	});
 
-	it('価格上限超過エラー（60006）に適切なメッセージ', async () => {
-		const params = { pair: 'btc_jpy', amount: '0.001', side: 'buy', type: 'limit', price: '999999999' };
+	it('価格下限割れエラー（60006）に適切なメッセージ', async () => {
+		const params = { pair: 'btc_jpy', amount: '0.001', side: 'buy', type: 'limit', price: '1' };
 		const { confirmation_token, token_expires_at } = validToken(params);
 
 		setupFetchMockSequence([{ body: { success: 0, data: { code: 60006 } }, status: 400 }]);
@@ -325,7 +325,25 @@ describe('create_order — エラーコード別ハンドリング', () => {
 		});
 
 		assertFail(result);
-		expect(result.summary).toContain('上限を超えています');
+		expect(result.summary).toContain('価格が下限を下回っています');
+	});
+
+	it('指値価格の乖離率超過エラー（70021）は、番号だけでなく理由を表示する', async () => {
+		const params = { pair: 'btc_jpy', amount: '0.001', side: 'buy', type: 'limit', price: '999999999' } as const;
+		const { confirmation_token, token_expires_at } = validToken(params);
+
+		setupFetchMockSequence([{ body: { success: 0, data: { code: 70021 } }, status: 400 }]);
+
+		const { default: createOrder } = await import('../../tools/private/create_order.js');
+		const result = await createOrder({ ...params, confirmation_token, token_expires_at });
+
+		assertFail(result);
+		expect(result.summary).toBe('Error: 指値注文の価格が乖離率を超過しています');
+		expect(result.meta.errorType).toBe('upstream_error');
+		const serialized = JSON.stringify(result);
+		expect(serialized).not.toContain('test_key');
+		expect(serialized).not.toContain('test_secret');
+		expect(serialized).not.toContain(confirmation_token);
 	});
 });
 
@@ -438,6 +456,118 @@ describe('create_order — handler (toolDef)', () => {
 		expect((result as { meta: { errorType: string } }).meta.errorType).toBe('direct_execute_forbidden');
 		expect(JSON.stringify(result)).not.toContain('confirmation_token');
 		expect(fetchMock.mock.calls.some((c) => String(c[0]).includes('/user/spot/order'))).toBe(false);
+	});
+});
+
+describe('create_order — 発注の結果が分からないときの案内', () => {
+	const UNKNOWN = '注文が受理されている可能性があります';
+
+	async function placeOrder(orderApi: () => Promise<Response>, extra: { position_side?: 'long' } = {}) {
+		globalThis.fetch = vi.fn(async (input: RequestInfo | URL) =>
+			String(input).includes('/spot/pairs')
+				? new Response(JSON.stringify(mockSpotPairsResponse()), { status: 200 })
+				: orderApi(),
+		) as unknown as typeof fetch;
+		const params = {
+			pair: 'btc_jpy',
+			amount: '0.001',
+			side: 'buy',
+			type: 'limit',
+			price: '14000000',
+			...extra,
+		} as const;
+		const { confirmation_token, token_expires_at } = validToken(params);
+		const { default: createOrder } = await import('../../tools/private/create_order.js');
+		const result = await createOrder({ ...params, confirmation_token, token_expires_at });
+		assertFail(result);
+		return result;
+	}
+
+	const reply = (status: number, body: unknown) => async () => new Response(JSON.stringify(body), { status });
+
+	it.each<[string, () => Promise<Response>]>([
+		['5xx', reply(503, {})],
+		['タイムアウト', () => Promise.reject(Object.assign(new Error('aborted'), { name: 'AbortError' }))],
+		['切断', () => Promise.reject(new TypeError('fetch failed'))],
+		['JSON ではない応答', async () => new Response('<html>', { status: 200 })],
+		['受理されたが、注文の形ではない応答', reply(200, { success: 1, data: { order_id: 1 } })],
+		['成否もエラーコードも無い応答', reply(200, {})],
+		['bitbank 側のタイムアウト（10005）', reply(200, { success: 0, data: { code: 10005 } })],
+		['bitbank 側のタイムアウト（HTTP 400 と 10005）', reply(400, { success: 0, data: { code: 10005 } })],
+		['システムエラー（10001）', reply(200, { success: 0, data: { code: 10001 } })],
+		['システムエラー（70001）', reply(200, { success: 0, data: { code: 70001 } })],
+	])('%s では、確かめるまで出し直さないよう案内する', async (_label, orderApi) => {
+		const result = await placeOrder(orderApi);
+		expect(result.meta.errorType).toBe('upstream_error');
+		expect(result.summary).toContain(UNKNOWN);
+		expect(result.summary).toContain('get_my_trade_history');
+	});
+
+	it('信用注文では、信用の約定履歴を案内する', async () => {
+		const result = await placeOrder(reply(503, {}), { position_side: 'long' });
+		expect(result.summary).toContain('get_margin_trade_history');
+	});
+
+	it.each<[string, () => Promise<Response>]>([
+		['残高不足', reply(200, { success: 0, data: { code: 60001 } })],
+		['HTTP 429', reply(429, {})],
+		['レート制限（10009）', reply(200, { success: 0, data: { code: 10009 } })],
+		['メンテナンス（10007）', reply(200, { success: 0, data: { code: 10007 } })],
+		['過負荷（10008）', reply(200, { success: 0, data: { code: 10008 } })],
+		['取引停止（70004）', reply(200, { success: 0, data: { code: 70004 } })],
+		['認証エラー', reply(401, {})],
+		['未知のエラーコード', reply(400, { success: 0, data: { code: 99999 } })],
+	])('bitbank が断った %s では案内しない', async (_label, orderApi) => {
+		expect((await placeOrder(orderApi)).summary).not.toContain(UNKNOWN);
+	});
+});
+
+describe('create_order — 監査ログの confirmed', () => {
+	afterEach(() => {
+		vi.doUnmock('../../lib/logger.js');
+	});
+
+	it.each<[string, [route?: 'direct-text', scope?: object, confirmed?: boolean], boolean]>([
+		['指定なし', [], true],
+		['false', ['direct-text', {}, false], false],
+	])('%s', async (_label, rest, expected) => {
+		vi.resetModules();
+		const logTradeAction = vi.fn();
+		vi.doMock('../../lib/logger.js', async (importOriginal) => ({
+			...(await importOriginal<object>()),
+			logTradeAction,
+		}));
+		setupFetchMockSequence([{ body: orderSuccessResponse() }]);
+		const params = { pair: 'btc_jpy', amount: '0.001', side: 'buy', type: 'limit', price: '14000000' } as const;
+		const { confirmation_token, token_expires_at } = validToken(params);
+		const { default: createOrder } = await import('../../tools/private/create_order.js');
+
+		assertOk(await createOrder({ ...params, confirmation_token, token_expires_at }, ...rest));
+
+		expect(logTradeAction).toHaveBeenCalledWith(expect.objectContaining({ type: 'create_order', confirmed: expected }));
+	});
+
+	it('confirmed が false でも、確認トークンの検証は省かない', async () => {
+		const orderApi = setupFetchMockSequence([{ body: orderSuccessResponse() }]);
+		const { default: createOrder } = await import('../../tools/private/create_order.js');
+		const result = await createOrder(
+			{
+				pair: 'btc_jpy',
+				amount: '0.001',
+				side: 'buy',
+				type: 'limit',
+				price: '14000000',
+				confirmation_token: 'invalid',
+				token_expires_at: Date.now() + 60_000,
+			},
+			'direct-text',
+			{},
+			false,
+		);
+
+		assertFail(result);
+		expect(result.meta.errorType).toBe('token_invalid');
+		expect(orderApi).not.toHaveBeenCalled();
 	});
 });
 

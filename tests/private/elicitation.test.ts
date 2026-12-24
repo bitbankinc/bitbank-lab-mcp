@@ -1,6 +1,6 @@
 import { CLIENT_CAPABILITIES_META_KEY, isInputRequiredResult } from '@modelcontextprotocol/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ok } from '../../lib/result.js';
+import { fail, ok } from '../../lib/result.js';
 import { CONFIRMATION_META_KEY } from '../../src/mcp-apps-meta.js';
 import {
 	CONFIRM_CAPACITY_EXCEEDED_MESSAGE,
@@ -360,6 +360,17 @@ describe('withElicitedConfirmation', () => {
 				...baseOpts,
 				extra: round2Ctx(ACCEPT),
 				onConfirmed,
+				fallback: makeFallback(),
+			})) as { content: { text: string }[] };
+
+			expect(result.content[0]?.text).toBe('Error: 発注に失敗しました');
+		});
+
+		it('fail() が作った結果には Error: を重ねない', async () => {
+			const result = (await withElicitedConfirmation({
+				...baseOpts,
+				extra: round2Ctx(ACCEPT),
+				onConfirmed: vi.fn().mockResolvedValue(fail('発注に失敗しました', 'upstream_error')),
 				fallback: makeFallback(),
 			})) as { content: { text: string }[] };
 
